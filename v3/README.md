@@ -1,7 +1,7 @@
 # GSM touch keychain, v3: one custom board with the nRF9151 (LTE-M)
 
 v3 puts everything on **one 30 × 50 mm board** built around the **Nordic nRF9151**, including a
-**heart of 18 RGB LEDs** and **programming over USB-C**. That
+**heart of 15 RGB LEDs** and **programming over USB-C**. That
 single chip holds the processor and the LTE-M/NB-IoT modem. There's no XIAO and no SIM800L,
 and it's not affected by the 2G shutdown. You assemble it yourself.
 
@@ -52,9 +52,9 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
   - Ground stitching vias around the socket; the 2nd layer is solid ground.
 - **Motor:** AO3400A + flyback diode, the same as v1/v2, wired to the MOT+/− pads.
 - **RGB heart (on the board):**
-  - 18 × **Würth 1312020030000** (WL-ICLED, 2.0 × 2.0 mm, WS2812 protocol), each with its own 100 nF.
-    - They sit on a 26 × 14 mm heart curve at the top of the board.
-    - The parts are upright, evenly spaced and at least 0.3 mm apart. 18 is the most that fits on a 30 mm wide board; with 20, pads would touch on the curves.
+  - 15 × **Würth 1312020030000** (WL-ICLED, 2.0 × 2.0 mm, WS2812 protocol), each with its own 100 nF.
+    - They sit on a 22 × 14 mm heart at the top of the board, with a white silkscreen outline just outside the LEDs.
+    - The parts are upright, evenly spaced and at least 0.25 mm apart. 15 LEDs gave the best-looking proportions; at most 18 fit on 30 mm, and with 20 the pads would touch.
     - In stock at DigiKey. Alternative: Dialight 587-1024-147F.
   - The load switch (U6, TPS22917) and the data buffer (U7, SN74LV1T34) sit inside the heart.
     - U6 cuts the LED power when they're dark. These LEDs draw ~1 mA each even when off, which would cost more than the whole keychain in standby.
@@ -63,7 +63,7 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
   - The data chain runs on the bottom layer, with a few links on top. Every link is collision-checked.
   - Any colour per LED and fades.
     - The LEDs are rated down to 3.3 V, so expect full colour down to ~3.3 V battery.
-    - They take 5.5 mA per colour, so the whole heart at full white is ≈ 300 mA. The small LiPo handles that in short flashes.
+    - They take 5.5 mA per colour, so the whole heart at full white is ≈ 250 mA. The small LiPo handles that in short flashes.
   - Firmware: Zephyr `ws2812` driver with a reset time of ≥ 280 µs and a "1" pulse of ≈ 0.9 µs. The Würth datasheet allows 0.75–1.05 µs.
 - **USB-C with data (CP2102N, U5):**
   - Firmware updates and the log go over USB-C. The SWD pads are needed only once, to install the bootloader.
@@ -181,7 +181,7 @@ Checked and OK:
 - **Heart:** the LED chain runs on the bottom layer under the heart, and the LED supply is a plane on layer 3.
 - **Hand-routed nets:** the SIM lines, reset, enable, the battery feed to the regulator and the LED data were drawn as fixed tracks, so the result doesn't depend on autorouter luck.
 - **Charge status (CHRG):** dropped; the firmware uses *USB plugged in* plus the battery voltage instead.
-- **Result:** ERC, DRC and schematic↔PCB parity are clean. The board is 30 × 50 mm and has 89 parts.
+- **Result:** ERC, DRC and schematic↔PCB parity are clean. The board is 30 × 50 mm and has 83 parts.
 - **Test pads (added 2026-11-26):**
   - 12 labelled 0.9 mm pads on the bottom: 5V, V3U, DET, PRG, VDD, SIM, VLED, GATE, LED, BTN and 2 × GND.
   - Each one is wired with a fixed, collision-checked stub, so they don't depend on the autorouter.

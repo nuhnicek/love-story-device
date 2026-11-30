@@ -6,7 +6,7 @@
 	(property "Reference" "TP4"
 		(at 0 0 0)
 		(layer "F.SilkS")
-		(uuid "ae69b11d-eada-45d8-b89a-6b002ab4d773")
+		(uuid "7b97cab6-9a66-4dbf-9e44-7f036145be87")
 		(effects
 			(font
 				(size 0.5 0.5)
@@ -18,7 +18,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "5cc1eed7-8462-4a07-a0c0-1c874d2991f0")
+		(uuid "ff159c4d-ee3b-4b37-9073-fe365dae4da7")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "c245954d-5fab-4fa6-8caf-b6b70b475982")
+		(uuid "5875a5b3-ee70-45c5-abc9-53fe50f7b388")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "1a0a72ba-4218-435a-924f-46519773c6af")
+		(uuid "bbf872b5-4342-479f-928d-4fbf86c89b75")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -60,7 +60,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "3a36dbd8-5121-4517-8a11-a330f01caba9")
+		(uuid "957d1214-d42e-438a-93ef-12127906965a")
 	)
 	(pad "1" smd roundrect
 		(at 0 0)
@@ -68,7 +68,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.2)
 		(thermal_bridge_angle 45)
-		(uuid "936b6301-d786-45e2-828e-be806d420a98")
+		(uuid "17c18609-961c-4c5b-9835-bb1848f0ea82")
 	)
 	(embedded_fonts no)
 )

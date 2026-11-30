@@ -36,7 +36,7 @@ All test pads are on the **bottom** side and labelled on the silkscreen. In the 
 |---|---|
 | nRF9151 (U1) sits flat and square, no solder balls along its edges | ☐ |
 | No bridges on the USB-C pins, the CP2102N (U5), the ESD chip (U4), or the SOT-23 parts | ☐ |
-| LEDs (D3–D20, Würth 1312020030000): the pin-1 corner of each LED matches the dot on the assembly drawing (`assembly-top.pdf`). The LEDs are turned 0/90/180/270° around the heart, so check each one | ☐ |
+| LEDs (D3–D17, Würth 1312020030000): the pin-1 corner of each LED matches the dot on the assembly drawing (`assembly-top.pdf`). The LEDs are turned 0/90/180/270° around the heart, so check each one | ☐ |
 | U.FL connector straight, centre pin not bridged to the shield | ☐ |
 | Charger U2, LDO U3, load switch U6 and level shifter U7 the right way round (pin-1 dot) | ☐ |
 | SIM holder: all 6 contacts and 4 shield tabs soldered | ☐ |
@@ -115,7 +115,7 @@ These need the test firmware (one command per function over the USB serial conso
 | Button | BTN | 3.0 V released, 0 V pressed | ☐ |
 | Motor | GATE | 3.0 V while the motor runs, 0 V otherwise; motor buzzes | ☐ |
 | LED power | VLED | ≈ battery voltage while the heart is on, 0 V when off | ☐ |
-| LED data | LED | a few hundred mV to ~1 V average while data is being sent (pulses), 0 V idle; all 18 LEDs show the test colours | ☐ |
+| LED data | LED | a few hundred mV to ~1 V average while data is being sent (pulses), 0 V idle; all 15 LEDs show the test colours | ☐ |
 | Serial | USB-C port | log text in a serial terminal (115200 baud) | ☐ |
 | Modem + SIM | SIM | 1.8 V (or 3.0 V, depending on the SIM) once the modem is switched on with a SIM inserted | ☐ |
 | Network | log | modem registers on LTE-M (`+CEREG: 1` or `5`) with the antenna connected | ☐ |

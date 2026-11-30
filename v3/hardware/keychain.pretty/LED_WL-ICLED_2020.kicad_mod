@@ -5,10 +5,10 @@
 	(layer "F.Cu")
 	(descr "Wurth Elektronik WL-ICLED 2020 addressable RGB LED (1312020030000), land pattern from datasheet rev 003. Pad numbers follow the KiCad WS2812B-2020 symbol: 1 DOUT, 2 GND, 3 DIN, 4 VDD (Wurth's own numbering: 1 DOUT, 2 VDD, 3 DIN, 4 VSS; pin 1 is the same pad)")
 	(tags "LED RGB addressable WS2812 2020 Wurth ICLED")
-	(property "Reference" "D20"
+	(property "Reference" "D17"
 		(at 0 -1.9 0)
 		(layer "F.SilkS")
-		(uuid "81d5d05b-b2ed-4092-8fc0-233c1dad9c3e")
+		(uuid "467910e5-c0be-495a-a32e-542b4f7244dc")
 		(effects
 			(font
 				(size 0.5 0.5)
@@ -20,7 +20,7 @@
 		(at 0 1.9 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "a06ab66f-2daf-4327-8ae5-0bfb6921e36f")
+		(uuid "6f61f092-e822-4236-9f4d-828f86f8286e")
 		(effects
 			(font
 				(size 0.5 0.5)
@@ -32,7 +32,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "2859625f-d45d-4048-94f0-2e35bceaea6f")
+		(uuid "44a9b7e7-445d-4772-a6e6-602382108d2b")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -43,7 +43,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "d48ab474-3dc1-4c2b-92de-8343043e1484")
+		(uuid "e7c2e8e4-2d49-4dec-a47b-c46880ae19a1")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -63,7 +63,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "c563a055-9508-4288-94dd-f104a35c2ea5")
+		(uuid "ec9d347b-dcad-4266-8b86-d5362727825b")
 	)
 	(fp_rect
 		(start -1 -1)
@@ -74,7 +74,7 @@
 		)
 		(fill no)
 		(layer "F.Fab")
-		(uuid "4e6ddfbb-c230-4507-8aba-2b91ccb0d408")
+		(uuid "7f87351b-5f2c-4680-a41f-8c6b332bb66d")
 	)
 	(fp_circle
 		(center -0.85 0.85)
@@ -85,31 +85,42 @@
 		)
 		(fill yes)
 		(layer "F.Fab")
-		(uuid "22760e80-58f8-4ac7-b95b-8bf0874b99bf")
+		(uuid "42b64d60-07f6-450e-945e-0e36a3bb5711")
 	)
 	(pad "1" smd rect
 		(at -0.85 0.85)
 		(size 0.9 0.9)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(uuid "51d87660-14bb-4578-af44-a808ef4f6799")
+		(uuid "597cb707-ab7f-4271-ac6e-84a93e7926e0")
 	)
 	(pad "2" smd rect
 		(at 0.85 0.85)
 		(size 0.9 0.9)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(uuid "54f5ae80-5d85-4a2b-85a4-c72db9d3f087")
+		(uuid "06dc1c9f-6b6b-43b1-a05c-3927bc7c4c30")
 	)
 	(pad "3" smd rect
 		(at 0.85 -0.85)
 		(size 0.9 0.9)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(uuid "661760eb-ac49-4157-a03f-40f0003f5ecf")
+		(uuid "c804f366-0d0a-4e0f-ba29-111d7385d4c7")
 	)
 	(pad "4" smd rect
 		(at -0.85 -0.85)
 		(size 0.9 0.9)
 		(layers "F.Cu" "F.Mask" "F.Paste")
-		(uuid "99ab51da-5b46-4014-a116-9b0addbcc980")
+		(uuid "5d200ad0-5e01-4e65-abe3-02539f706ee1")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/3d/LED_WL-ICLED_2020.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

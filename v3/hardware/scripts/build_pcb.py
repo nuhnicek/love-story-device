@@ -209,8 +209,8 @@ R("R2", "5.1k", 107.7, 125.55, "CC2", "GND", rot=180, fp=R04)
 import json  # noqa: E402
 import math  # noqa: E402
 
-HEART_N, HEART_CX, HEART_TOP, HEART_W, HEART_H = 18, 110.5, 86.0, 26.0, 14.0
-HEART_P, HEART_PHASE = 2.0, 0.5      # lobe shape exponent, where LED 1 sits (found by search:
+HEART_N, HEART_CX, HEART_TOP, HEART_W, HEART_H = 15, 110.5, 86.0, 22.0, 14.0
+HEART_P, HEART_PHASE = 1.5, 0.0      # lobe shape exponent, where LED 1 sits (found by search:
 #                                       the arrangement with the most room between LEDs)
 
 
@@ -271,12 +271,12 @@ _outline = [(round(min(max(x_, _e[0]), _e[2]), 3), round(min(max(y_, _e[1]), _e[
 json.dump({"outline": _outline}, open(os.path.join(HW, "heart_outline.json"), "w"))
 
 # drivers inside the heart: load switch (left), level shifter (right), next to their pins
-U6X, U6Y, U7X, U7Y = 105.0, 92.3, 116.0, 92.3
+U6X, U6Y, U7X, U7Y = 106.0, 92.0, 115.0, 92.0
 place("Package_TO_SOT_SMD:SOT-23-6", "U6", "TPS22917DBV", U6X, U6Y, 0,
       pads={"1": "VBAT", "2": "GND", "3": "LED_EN", "6": "VLED"})
 C("C19", "1uF", U6X - 3.1, U6Y - 0.95, "VBAT", "GND", fp=C04, rot=180)   # VBAT pad towards pin 1
 R("R17", "100k", U6X + 1.5, U6Y + 2.7, "LED_EN", "GND", fp=R04)
-C("C20", "10uF", U6X + 3.9, U6Y - 0.95, "VLED", "GND")                  # right at U6's output pin
+C("C20", "10uF", U6X + 4.0, U6Y + 0.5, "VLED", "GND", rot=270)         # beside U6's output pin
 place("Package_TO_SOT_SMD:SOT-23-5", "U7", "SN74LV1T34DBV", U7X, U7Y, 0,
       pads={"2": "LED_DATA3V", "3": "GND", "4": "LED_DIN", "5": "VLED"})
 C("C21", "100nF", U7X + 3.3, U7Y - 0.95, "VLED", "GND", fp=C04)
@@ -403,6 +403,56 @@ if "--place-only" in sys.argv:
 
 # ---------------------------------------------------------------- silkscreen
 pcblib.refs_to_fab(board)
+
+
+def heart_silk(offset=2.1):
+    """White heart line just outside the LED ring; interrupted only where it would touch a pad
+    or leave the board."""
+    pads = [q for f_ in board.GetFootprints() if not f_.IsFlipped() for q in f_.Pads() if q.IsOnLayer(pn.F_Cu)]
+    boxes = [crtyd(f_) for f_ in board.GetFootprints() if not f_.IsFlipped() and not f_.GetReference().startswith("D")]
+    cur = heart_curve(n=1600)
+    e = (BX + 0.45, BY + 0.45, BX + BW - 0.45, BY + BH - 0.45)
+    run = []
+    def flush():
+        for a_, b_ in zip(run, run[1:]):
+            sh = pn.PCB_SHAPE(board); sh.SetShape(pn.SHAPE_T_SEGMENT)
+            sh.SetStart(V(*a_)); sh.SetEnd(V(*b_)); sh.SetLayer(pn.F_SilkS); sh.SetWidth(mm(0.15))
+            board.Add(sh)
+        run.clear()
+    for i in range(len(cur) - 1):
+        (xa, ya), (xb, yb) = cur[max(i - 2, 0)], cur[min(i + 2, len(cur) - 1)]
+        tl = math.hypot(xb - xa, yb - ya) or 1
+        nx, ny = (yb - ya) / tl, -(xb - xa) / tl            # perpendicular to the curve
+        x_, y_ = cur[i]
+        if (x_ - HC[0]) * nx + (y_ - HC[1]) * ny < 0:        # make it point outwards
+            nx, ny = -nx, -ny
+        if abs(x_ - HEART_CX) < 0.6 and y_ < HC[1]:          # the dip: straight up
+            nx, ny = 0.0, -1.0
+        px, py = x_ + nx * offset, y_ + ny * offset
+        ok = e[0] < px < e[2] and e[1] < py < e[3] and min(math.dist((px, py), (q[0], q[1])) for q in HEART) > 1.9
+        if ok:                                               # stay off other parts (their silk)
+            ok = not any(bx.Inflate(mm(0.25)).Contains(V(px, py)) if False else
+                         (pn.ToMM(bx.GetLeft()) - 0.25 < px < pn.ToMM(bx.GetRight()) + 0.25 and
+                          pn.ToMM(bx.GetTop()) - 0.25 < py < pn.ToMM(bx.GetBottom()) + 0.25) for bx in boxes)
+        if ok:
+            c_ = pn.SHAPE_CIRCLE(V(px, py), mm(0.08))
+            ok = not any(q.GetEffectiveShape(pn.F_Cu).Collide(c_, mm(0.25)) for q in pads
+                         if abs(pn.ToMM(q.GetPosition().x) - px) < 3 and abs(pn.ToMM(q.GetPosition().y) - py) < 3)
+        if ok and run and math.dist(run[-1], (px, py)) > 0.6:   # jump (e.g. around the dip): new line
+            if len(run) > 3:
+                flush()
+            run.clear()
+        if ok:
+            run.append((px, py))
+        else:
+            if len(run) > 3:
+                flush()
+            run.clear()
+    if len(run) > 3:
+        flush()
+
+
+heart_silk()
 
 
 def silk(text, x, y, size=0.8, layer=pn.B_SilkS, justify=None, angle=0):
