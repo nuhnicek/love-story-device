@@ -28,7 +28,7 @@ def zone(board, layer, netname, clearance=0.2, priority=0):
     z.SetNet(board.FindNet(netname))
     z.SetLocalClearance(mm(clearance))
     z.SetMinThickness(mm(0.15))
-    z.SetPadConnection(pn.ZONE_CONNECTION_FULL)
+    z.SetPadConnection(pn.ZONE_CONNECTION_THT_THERMAL)    # SMD solid, through-hole legs spoked
     z.SetIslandRemovalMode(pn.ISLAND_REMOVAL_MODE_ALWAYS)
     z.SetAssignedPriority(priority)
     ol = z.Outline()
@@ -110,6 +110,9 @@ def free(x, y, src_pad, seg_from):
             return False
     for o in OBS:
         same = o.GetNetCode() == src_pad.GetNetCode() and o.GetNetCode() != 0
+        if isinstance(o, pn.PAD) and o.GetAttribute() == pn.PAD_ATTRIB_SMD and any(
+                o.IsOnLayer(L) and o.GetEffectiveShape(L).Collide(c, mm(0.1)) for L in (pn.F_Cu, pn.B_Cu)):
+            return False                       # no via in/at an SMD pad (solder wicking), own pad too
         if isinstance(o, pn.PAD):
             if o.GetDrillSize().x > 0:                       # any hole: keep 0.25 mm
                 hp = o.GetPosition()

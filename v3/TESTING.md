@@ -21,7 +21,7 @@ All test pads are on the **bottom** side and labelled on the silkscreen. In the 
 | **V3U** | V3U | bottom left corner | USB-serial chip's own 3.3 V |
 | **PRG** | PROG | bottom right corner, beside the USB-C | charging current |
 | **GND** | GND | below the BAT pads, at the right edge beside the SWD column, and in the SWD column | black probe goes here |
-| **CK IO RST VT GND** | SWD | right edge, column beside the SIM holder | programming; **VT** = the 3.0 V rail |
+| **CK IO RST VT GND** | SWD | right edge, column beside the SIM holder | programming; **VT** = the 3.3 V rail |
 | **VLED** | VLED | right edge, just above the SWD column | LED supply, switched |
 | **VDD** | VDD_NRF | right edge, below the SWD column | nRF9151 main supply (battery through the ferrite) |
 | **SIM** | SIM_1V8 | right edge, below VDD | SIM card supply from the modem |
@@ -50,13 +50,13 @@ Black probe on **GND**, multimeter on Ω. The capacitors charge up, so the readi
 | BAT+ | > 1 kΩ, rising | ~0 Ω: short on VBAT (charger, LDO, C3/C4, ferrite, D1) | |
 | 5V | ≈ 50 kΩ (two dividers) | ~0 Ω: USB-C pins bridged | |
 | VDD | > 1 kΩ, rising | ~0 Ω: short at the nRF9151 supply pins or C5/C6 | |
-| VT (3.0 V) | > 1 kΩ, rising | ~0 Ω: short on +3V0 | |
+| VT (3.3 V) | > 1 kΩ, rising | ~0 Ω: short on +3V3 | |
 | V3U | > 1 kΩ | ~0 Ω: short at the CP2102N | |
 | VLED | > 1 kΩ | ~0 Ω: short in the heart (LED or 100 nF cap) | |
 | SIM | > 1 kΩ | ~0 Ω: short at the SIM holder or ESD chip | |
 | PRG | **4.7 kΩ** (R3) | other: R3 wrong or bridged | |
 | GATE | **≈ 100 kΩ** (R8) | ~0 Ω: Q1 or R8 bridged | |
-| DET | **≈ 60 kΩ** | 0 or open: R15/R16 | |
+| DET | **≈ 58 kΩ** | 0 or open: R15/R16 | |
 | BAT+ ↔ BAT− | not shorted | | |
 
 ## Step 3: USB only, no battery
@@ -67,10 +67,10 @@ Plug in USB-C, ideally through the USB power meter. **Current should settle belo
 |---|---|---|---|
 | 5V | 4.8–5.2 V | 0 V: USB-C VBUS pins or CC resistors R1/R2 (a USB-C charger gives 0 V without them) | |
 | V3U | 3.3 V | 0 V: CP2102N not powered or not soldered | |
-| DET | ≈ 2.5 V (half of VBUS) | 0 V: R15/R16 | |
+| DET | ≈ 3.0 V (VBUS × 100/168) | 0 V: R15/R16 | |
 | BAT+ | ≈ 4.2 V (charger output with no battery; may wobble) | 0 V: charger U2 | |
 | VDD | same as BAT+ | 0 V: ferrite FB1 open | |
-| VT | 3.0 V | 0 V: LDO U3 | |
+| VT | 3.3 V | 0 V: LDO U3 | |
 | SIM | 0 V (modem off) | | |
 | VLED | 0 V (LEDs off) | ≈ BAT: load switch on, check R17 / U6 | |
 | GATE | 0 V | > 0 V: motor would run, check R8 | |
@@ -84,7 +84,7 @@ Unplug USB. Solder the LiPo, **red to BAT+**. Double-check polarity first: rever
 | Pad | Expect | measured |
 |---|---|---|
 | BAT+ / VDD | battery voltage (3.0–4.2 V) | |
-| VT | 3.0 V | |
+| VT | 3.3 V (lower if the battery is under ~3.4 V) | |
 | 5V, V3U, DET | 0 V | |
 | Current from the battery (meter in series in the red wire, mA range) | small: < 1 mA with the chip still empty | |
 
@@ -97,7 +97,7 @@ Unplug USB. Solder the LiPo, **red to BAT+**. Double-check polarity first: rever
 
 ## Step 6: First flash (SWD)
 
-See [PROGRAMMING.md](PROGRAMMING.md). The battery or USB must be connected, and **VT must read 3.0 V** before you connect the probe.
+See [PROGRAMMING.md](PROGRAMMING.md). The battery or USB must be connected, and **VT must read 3.3 V** before you connect the probe.
 
 | Check | ok? |
 |---|---|
@@ -112,8 +112,8 @@ These need the test firmware (one command per function over the USB serial conso
 
 | Function | Measure | Expect | ok? |
 |---|---|---|---|
-| Button | BTN | 3.0 V released, 0 V pressed | ☐ |
-| Motor | GATE | 3.0 V while the motor runs, 0 V otherwise; motor buzzes | ☐ |
+| Button | BTN | 3.3 V released, 0 V pressed | ☐ |
+| Motor | GATE | 3.3 V while the motor runs, 0 V otherwise; motor buzzes | ☐ |
 | LED power | VLED | ≈ battery voltage while the heart is on, 0 V when off | ☐ |
 | LED data | LED | a few hundred mV to ~1 V average while data is being sent (pulses), 0 V idle; all 15 LEDs show the test colours | ☐ |
 | Serial | USB-C port | log text in a serial terminal (115200 baud) | ☐ |

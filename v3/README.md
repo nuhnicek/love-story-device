@@ -36,9 +36,9 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
 - **nRF9151** (U1):
   - Battery straight to VDD through a ferrite bead; no regulator needed (3.0–5.5 V).
   - The support parts follow Nordic's reference and the open-source Makerdiary nRF9151
-    Connect Kit (CC BY-SA 4.0): 10 µF + 1 µF on VDD, 10 k ENABLE pull-up, 4.7 µF on DEC0,
+    Connect Kit (CC BY-SA 4.0): 47 µF + 1 µF on VDD, 10 k ENABLE pull-up + 100 nF, 4.7 µF on DEC0,
     100 nF + 4.7 µF on VDD_GPIO, 1 k + 100 nF on reset.
-- **3.0 V for the I/O pins** (U3, XC6206, 1 µA). It follows the battery up and down, which is the power-up order the nRF9151 requires.
+- **3.3 V for the I/O pins** (U3, XC6206P332MR, 1 µA): the same level as the USB-serial chip, so the UART needs no level shifting.
 - **Charger** (U2, TP4054) on USB-C:
   - **213 mA** (R3 = 4.7 k), which suits a 200–500 mAh cell. Use 3.3 k for 300 mA if the cell is at least 300 mAh.
   - "USB plugged in" goes to P0.31 (VBUS/2); with the battery voltage the firmware knows when it's charging.
@@ -58,7 +58,7 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
     - In stock at DigiKey. Alternative: Dialight 587-1024-147F.
   - The load switch (U6, TPS22917) and the data buffer (U7, SN74LV1T34) sit inside the heart.
     - U6 cuts the LED power when they're dark. These LEDs draw ~1 mA each even when off, which would cost more than the whole keychain in standby.
-    - U7 lifts the 3.0 V data to the LED supply.
+    - U7 lifts the 3.3 V data to the LED supply.
   - The LEDs are fed by a heart-shaped copper plane on layer 3.
   - The data chain runs on the bottom layer, with a few links on top. Every link is collision-checked.
   - Any colour per LED and fades.
@@ -67,7 +67,7 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
   - Firmware: Zephyr `ws2812` driver with a reset time of ≥ 280 µs and a "1" pulse of ≈ 0.9 µs. The Würth datasheet allows 0.75–1.05 µs.
 - **USB-C with data (CP2102N, U5):**
   - Firmware updates and the log go over USB-C. The SWD pads are needed only once, to install the bootloader.
-  - The PC can reset the board through DTR/RTS (Q2, as on ESP32 boards). Idle, an open port and an unplugged cable never reset it.
+  - No auto-reset wire: the nRF9151 reset pin allows no external pull-up. Updates go to the running firmware over mcumgr, and it reboots into MCUboot. See PROGRAMMING.md.
   - The chip runs only from USB, so it costs no battery.
 - **Side button** (SW1) on the right edge, pressed through the case's flexing tab.
 - **Pads on the bottom:**
@@ -144,7 +144,6 @@ You need:
 8. **From then on, over USB-C only:**
    - The board shows up as a USB serial port (CP2102N). Log: any serial terminal at 115200.
    - Update: `mcumgr --conntype serial --connstring "dev=<port>,baud=115200" image upload app.bin`, then `reset`.
-   - The PC resets the board by setting DTR high and RTS low. A small script in the firmware folder will do this.
    - LTE-M test: the `at_client` sample over USB, `AT+CFUN=1`, then `AT+CEREG?`. Registration status 1 or 5 means LTE-M works with the 1NCE SIM.
 
 ## Design review (2026-11-25)
@@ -176,7 +175,7 @@ Checked and OK:
 
 - **USB corner:** laid out by pin order.
   - The CP2102N sits between the antenna socket and the button.
-  - The reset transistor sits at its DTR/RTS pins; its caps and dividers sit at their pins.
+  - Its caps and dividers sit at their pins.
 - **Fixed routing:** the USB data pair is a fixed pair on layer 3, joined under the connector body so both plug orientations work.
 - **Heart:** the LED chain runs on the bottom layer under the heart, and the LED supply is a plane on layer 3.
 - **Hand-routed nets:** the SIM lines, reset, enable, the battery feed to the regulator and the LED data were drawn as fixed tracks, so the result doesn't depend on autorouter luck.
@@ -186,6 +185,29 @@ Checked and OK:
   - 12 labelled 0.9 mm pads on the bottom: 5V, V3U, DET, PRG, VDD, SIM, VLED, GATE, LED, BTN and 2 × GND.
   - Each one is wired with a fixed, collision-checked stub, so they don't depend on the autorouter.
   - See [TESTING.md](TESTING.md).
+
+### Pre-order review (2026-12-01)
+
+Four independent reviews checked every pin against the manufacturers' datasheets: the nRF9151 part, power/USB/motor, LEDs/SIM/ESD, and manufacturability. No pin or footprint was wrong. They led to these changes:
+
+| Finding | Change |
+|---|---|
+| The auto-reset transistor leaked into nRESET (Nordic: no external pull-up allowed), and the first-choice Rohm part has a different pinout | Q2 removed; updates go to the running app over mcumgr (see PROGRAMMING.md) |
+| The custom rules file was silently ignored (KiCad 10 needs units), so the GND pour sat 0.05 mm from the NPTH holes (JLC needs 0.2 mm) | Units added; `make_all.sh` refills the zones with kicad-cli, which applies the rules |
+| 33 vias were in or touching SMD pads, which drains solder during reflow (nRF9151 GND pads, LEDs, small parts) | Every via now keeps ≥ 0.1 mm copper gap from every SMD pad |
+| UART levels between the CP2102N (3.3 V) and the nRF (3.0 V) had no margin, and the nRF could back-power the unpowered CP2102N | VDD_GPIO raised to 3.3 V (XC6206P332MR); R12/R13 changed to 10 k; firmware keeps the UART pins off without USB |
+| No bulk capacitance for LTE transmit peaks (Nordic reference: 47 µF) | C3 and C5 changed to 47 µF |
+| No capacitor on ENABLE (Nordic recommends one) | C37 100 nF added |
+| CP2102N decoupling below its datasheet, and its reset pull-up | C16/C17 changed to 4.7 µF; R11 changed to 1 k |
+| Bottom pads soldered with an iron were solid in the ground pour | Thermal spokes on those pads and on the USB-C legs |
+| LED orientation was easy to get wrong by hand | White pin-1 dot next to every LED |
+| BOM | Dialight alternative removed; SIM holder `-A`; MCP73832 is the primary charger; USB_DET divider 68 k/100 k for 3.3 V |
+
+Left for later or for firmware:
+- **USB ESD protection:** no TVS on D+/D−.
+- **Charge current:** 213 mA, so use the 500 mAh 802530 cell, or change R3 to 10 k for a 200 mAh cell.
+- **Low-battery cutoff:** switch off LTE and the heart below ~3.4 V.
+- **Solder mask:** order a mask colour with a 0.10 mm minimum mask bridge (green). The nRF9151 mask webs are exactly 0.10 mm.
 
 ## Status and open points
 

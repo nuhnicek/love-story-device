@@ -33,7 +33,7 @@ with open(os.path.join(HW, PROJECT + ".kicad_sym"), "w") as f:
                         ["generator", Q("gen_schematic.py")], ["generator_version", Q("10.0")]]
                        + list(CUSTOM.values())) + "\n")
 
-POWER = {"GND": "power:GND", "VBAT": "keychain:VBAT", "VBUS": "power:VBUS", "+3V0": "power:+3V0"}
+POWER = {"GND": "power:GND", "VBAT": "keychain:VBAT", "VBUS": "power:VBUS", "+3V3": "power:+3V3"}
 S = schlib.Sheet(PROJECT, SCH, power=POWER, custom=CUSTOM, seed="9b2e6c1a-4d7f-4e08-a3c5-1f6d8e2b7a90")
 place, text, box = S.place, S.text, S.box
 
@@ -81,26 +81,26 @@ box(15.24, 101.6, 142.24, 180.34, "B. Battery, nRF9151 supply, 3.0 V GPIO rail")
 pad("TP1", "BAT+", 25.4, 124.46, "VBAT", 1.5, rot=180)
 pad("TP2", "BAT-", 25.4, 144.78, "GND", 1.5)
 place("power:PWR_FLAG", "#FLG02", "PWR_FLAG", 35.56, 144.78, 0, "", {"1": "GND"})
-cap("C3", "10uF", 45.72, 134.62, "VBAT", "GND")
+cap("C3", "47uF", 45.72, 134.62, "VBAT", "GND")
 cap("C4", "1uF", 55.88, 134.62, "VBAT", "GND")
 place("Device:FerriteBead", "FB1", "22R@100MHz 6A", 71.12, 121.92, 90,
       "Inductor_SMD:L_0805_2012Metric", {"1": "VBAT", "2": "VDD_NRF"},
       field_at={"Reference": (0, -3.81), "Value": (0, 3.81)})
-cap("C5", "10uF", 86.36, 134.62, "VDD_NRF", "GND")
+cap("C5", "47uF", 86.36, 134.62, "VDD_NRF", "GND")
 cap("C6", "1uF", 96.52, 134.62, "VDD_NRF", "GND")
 place("power:PWR_FLAG", "#FLG03", "PWR_FLAG", 111.76, 116.84, 180, "", {"1": "VDD_NRF"})
-place("Regulator_Linear:XC6206PxxxMR", "U3", "XC6206P302MR", 119.38, 157.48, 0,
-      "Package_TO_SOT_SMD:SOT-23-3", {"3": "VBAT", "2": "+3V0", "1": "GND"},
+place("Regulator_Linear:XC6206PxxxMR", "U3", "XC6206P332MR", 119.38, 157.48, 0,
+      "Package_TO_SOT_SMD:SOT-23-3", {"3": "VBAT", "2": "+3V3", "1": "GND"},
       field_at={"Reference": (0, -7.62), "Value": (0, 7.62)})
 cap("C7", "1uF", 104.14, 160.02, "VBAT", "GND")
-cap("C8", "1uF", 134.62, 160.02, "+3V0", "GND")
+cap("C8", "1uF", 134.62, 160.02, "+3V3", "GND")
 text("Battery straight to nRF9151 VDD (3.0-5.5 V) through FB1; no regulator needed", 20.32, 170.18)
 text("U3: 3.0 V for VDD_GPIO (Iq ~1 uA). It follows VDD up/down, as the nRF9151 requires", 20.32, 172.72)
 text("Battery voltage: read by the modem (AT%XVBAT), no divider", 20.32, 175.26)
 
 # ============================================================ C: nRF9151
 box(147.32, 20.32, 266.7, 251.46, "C. nRF9151 SiP (Cortex-M33 + LTE-M/NB-IoT modem)")
-U1_NETS = {"14": "VDD_NRF", "10": "ENABLE", "24": "DEC0", "65": "+3V0",
+U1_NETS = {"14": "VDD_NRF", "10": "ENABLE", "24": "DEC0", "65": "+3V3",
            "3": "SWDCLK", "4": "SWDIO", "9": "nRESET",
            "16": "SIM_RST", "17": "SIM_IO", "18": "SIM_CLK", "19": "SIM_1V8",
            "35": "LTE_ANT0",
@@ -117,8 +117,9 @@ place("MCU_Nordic:nRF9151-LAxx", "U1", "nRF9151-LACA", 205.74, 132.08, 0,
       field_at={"Reference": (30.48, -58.42), "Value": (30.48, -55.88)})
 res("R4", "10k", 162.56, 50.8, "VDD_NRF", "ENABLE")
 cap("C9", "4.7uF", 175.26, 50.8, "DEC0", "GND")
-cap("C10", "100nF", 238.76, 50.8, "+3V0", "GND")
-cap("C11", "4.7uF", 251.46, 50.8, "+3V0", "GND")
+cap("C37", "100nF", 187.96, 50.8, "ENABLE", "GND", fp=FP_C04)   # ENABLE decoupling (Nordic)
+cap("C10", "100nF", 238.76, 50.8, "+3V3", "GND")
+cap("C11", "4.7uF", 251.46, 50.8, "+3V3", "GND")
 res("R5", "1k", 162.56, 220.98, "nRESET_PAD", "nRESET")
 cap("C12", "100nF", 175.26, 220.98, "nRESET", "GND")
 text("ENABLE pulled up: always on. nRESET: no external pull-up (internal 13k)", 149.86, 246.38)
@@ -167,7 +168,7 @@ text("BTN: internal pull-up, GPIO sense wakes the nRF9151", 274.32, 154.94)
 # ============================================================ G: debug pads
 box(271.78, 162.56, 403.86, 238.76, "G. SWD + test pads (bottom side)")
 for i, (ref, val, n) in enumerate([("TP7", "SWDIO", "SWDIO"), ("TP8", "SWDCLK", "SWDCLK"),
-                                   ("TP9", "RST", "nRESET_PAD"), ("TP10", "VT", "+3V0"),
+                                   ("TP9", "RST", "nRESET_PAD"), ("TP10", "VT", "+3V3"),
                                    ("TP11", "GND", "GND")]):
     pad(ref, val, 284.48 + i * 15.24, 195.58, n, 0.9, rot=180 if n != "GND" else 0)
 # test pads (0.9 mm, bottom side) for checking a freshly soldered board: see v3/TESTING.md
@@ -184,34 +185,29 @@ text("After that: firmware + log over USB-C (block H)", 274.32, 226.06)
 
 # ============================================================ H: USB-serial + auto reset
 box(408.94, 20.32, 581.66, 205.74, "H. USB-serial (CP2102N): flashing + log over USB-C")
-U5_NC = ("1", "10", "11", "12", "13", "14", "15", "16", "17", "18", "22", "24")
+U5_NC = ("1", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "22", "23", "24")
 place("Interface_USB:CP2102N-Axx-xQFN24", "U5", "CP2102N-A02-GQFN24", 482.6, 104.14, 0,
       "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm",
       {"3": "USB_DP", "4": "USB_DM", "5": "V3U", "6": "V3U", "7": "VBUS", "8": "USB_VSNS",
-       "9": "CP_RST", "2": "GND", "25": "GND", "19": "CP_RTS", "20": "CP_RXD", "21": "CP_TXD",
-       "23": "CP_DTR"}, nc=U5_NC, field_at={"Reference": (17.78, -33.02), "Value": (17.78, -30.48)})
-cap("C16", "1uF", 424.18, 45.72, "VBUS", "GND", fp=FP_C04)
-cap("C17", "1uF", 436.88, 45.72, "V3U", "GND", fp=FP_C04)
+       "9": "CP_RST", "2": "GND", "25": "GND", "20": "CP_RXD", "21": "CP_TXD"}, nc=U5_NC, field_at={"Reference": (17.78, -33.02), "Value": (17.78, -30.48)})
+cap("C16", "4.7uF", 424.18, 45.72, "VBUS", "GND", fp=FP_C04)
+cap("C17", "4.7uF", 436.88, 45.72, "V3U", "GND", fp=FP_C04)
 cap("C18", "100nF", 449.58, 45.72, "V3U", "GND", fp=FP_C04)
 place("power:PWR_FLAG", "#FLG04", "PWR_FLAG", 462.28, 38.1, 180, "", {"1": "V3U"})
 res("R9", "22.1k", 424.18, 81.28, "VBUS", "USB_VSNS", fp=FP_R04)
 res("R10", "47.5k", 424.18, 116.84, "USB_VSNS", "GND", fp=FP_R04)
-res("R11", "10k", 436.88, 81.28, "V3U", "CP_RST", fp=FP_R04)
-res("R12", "4.7k", 528.32, 60.96, "UART_TX", "CP_RXD", fp=FP_R04)
-res("R13", "4.7k", 541.02, 60.96, "CP_TXD", "UART_RX", fp=FP_R04)
-place("Transistor_BJT:DTC114E", "Q2", "DTC114E", 548.64, 142.24, 0, "Package_TO_SOT_SMD:SOT-23",
-      {"1": "CP_DTR", "2": "CP_RTS", "3": "nRESET"})
-res("R15", "100k", 449.58, 154.94, "VBUS", "USB_DET", fp=FP_R04)
+res("R11", "1k", 436.88, 81.28, "V3U", "CP_RST", fp=FP_R04)
+res("R12", "10k", 528.32, 60.96, "UART_TX", "CP_RXD", fp=FP_R04)
+res("R13", "10k", 541.02, 60.96, "CP_TXD", "UART_RX", fp=FP_R04)
+res("R15", "68k", 449.58, 154.94, "VBUS", "USB_DET", fp=FP_R04)
 res("R16", "100k", 462.28, 172.72, "USB_DET", "GND", fp=FP_R04)
 for i, t in enumerate([
         "CP2102N runs only from USB (VREGIN = VBUS), its I/O at its own 3.3 V (VIO = VDD).",
-        "R12/R13: 4.7k series to the nRF9151 UART. The firmware turns the UART off",
-        "  when USB_DET is low, so nothing leaks into the unpowered CP2102N on battery.",
-        "Q2 (digital NPN, 10k/10k inside) auto-reset: nRESET is pulled low only when DTR is high",
-        "  and RTS is low. Idle (both high), port open (both low) and USB unplugged: no reset.",
-        "Flash: MCUboot (installed once over SWD) waits ~0.5 s after reset for mcumgr",
-        "  over this UART, so the PC can reset the board and upload new firmware.",
-        "USB_DET (P0.31): VBUS/2, high while USB-C is plugged in"]):
+        "R12/R13: 10k series to the nRF9151 UART (both sides 3.3 V). The firmware keeps the",
+        "  UART pins disconnected while USB_DET is low: nothing leaks into the unpowered CP2102N.",
+        "No auto-reset (nRESET allows no external pull-up): updates go to the running app over",
+        "  mcumgr/SMP, which reboots into MCUboot; recovery = button at power-up or the RST pad.",
+        "USB_DET (P0.31): VBUS x 100/168 = 2.98 V at 5 V (3.27 V at 5.5 V), high while USB is in"]):
     text(t, 411.48, 185.42 + i * 2.54)
 
 # ============================================================ I: RGB heart

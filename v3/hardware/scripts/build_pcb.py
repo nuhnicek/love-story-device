@@ -109,7 +109,7 @@ def C(ref, val, x, y, a, b, rot=0, fp=C06):
 
 
 # --- nRF9151
-U1_NETS = {"14": "VDD_NRF", "10": "ENABLE", "24": "DEC0", "65": "+3V0", "3": "SWDCLK",
+U1_NETS = {"14": "VDD_NRF", "10": "ENABLE", "24": "DEC0", "65": "+3V3", "3": "SWDCLK",
            "4": "SWDIO", "9": "nRESET", "16": "SIM_RST", "17": "SIM_IO", "18": "SIM_CLK",
            "19": "SIM_1V8", "35": "LTE_ANT0", "62": "DRV", "49": "BTN", "50": "USB_DET", "63": "LED_DATA3V", "80": "LED_EN",
            "11": "UART_TX", "12": "UART_RX"}
@@ -123,15 +123,16 @@ place("Package_LGA:Nordic_nRF9151-LAxx_LGA-80-33EP_12.1x11.1mm_P0.5mm", "U1", "n
 R("R5", "1k", 100.9, 104.4, "nRESET_PAD", "nRESET")
 C("C12", "100nF", 100.9, 106.0, "nRESET", "GND", rot=180)     # signal pad towards U1
 R("R4", "10k", 100.9, 107.6, "VDD_NRF", "ENABLE")
-C("C5", "10uF", 100.9, 109.2, "VDD_NRF", "GND", rot=180)      # VDD pads towards U1 pin 14
+C("C37", "100nF", 103.0, 107.6, "ENABLE", "GND", fp=C04, rot=90)   # ENABLE decoupling (Nordic): pad 1 sits on the ENABLE track
+C("C5", "47uF", 100.9, 109.2, "VDD_NRF", "GND", rot=180)      # VDD pads towards U1 pin 14
 C("C6", "1uF", 100.9, 110.8, "VDD_NRF", "GND", rot=180)
 place("Package_SON:USON-10_2.5x1.0mm_P0.5mm", "U4", "TPD4E05U06DQA", 110.65, 118.2, 0,   # at the SIM contacts
       pads={"1": "SIM_RST", "2": "SIM_CLK", "4": "SIM_IO", "5": "SIM_1V8", "3": "GND", "8": "GND"})
 place(C06, "C13", "100nF", 107.2, 117.4, 180, bottom=True, pads={"1": "SIM_1V8", "2": "GND"})
 
 # --- top band: VDD_GPIO decoupling, gate resistor
-C("C10", "100nF", 114.0, 101.5, "+3V0", "GND", rot=180)      # +3V0 pad right above pin 65
-C("C11", "4.7uF", 124.1, 104.5, "+3V0", "GND", rot=90)     # beside the +3V0 lane (the heart tip sits above the SiP now)
+C("C10", "100nF", 114.0, 101.5, "+3V3", "GND", rot=180)      # +3V3 pad right above pin 65
+C("C11", "4.7uF", 124.1, 104.5, "+3V3", "GND", rot=90)     # beside the +3V3 lane (the heart tip sits above the SiP now)
 R("R7", "100R", 117.2, 101.5, "DRV", "GATE")
 
 # --- right column: motor driver, LDO, button
@@ -139,9 +140,9 @@ R("R8", "100k", 120.25, 101.5, "GATE", "GND")
 place("Package_TO_SOT_SMD:SOT-23", "Q1", "AO3400A", 120.6, 104.6, 90,
       pads={"1": "GATE", "2": "GND", "3": "MOT_N"})
 place("Diode_SMD:D_SOD-123", "D1", "1N4148W", 120.6, 109.4, 90, pads={"1": "VBAT", "2": "MOT_N"})
-place("Package_TO_SOT_SMD:SOT-23-3", "U3", "XC6206P302MR", 120.6, 114.2, 90,
-      pads={"1": "GND", "2": "+3V0", "3": "VBAT"})
-C("C8", "1uF", 120.6, 117.4, "+3V0", "GND")
+place("Package_TO_SOT_SMD:SOT-23-3", "U3", "XC6206P332MR", 120.6, 114.2, 90,
+      pads={"1": "GND", "2": "+3V3", "3": "VBAT"})
+C("C8", "1uF", 120.6, 117.4, "+3V3", "GND")
 C("C7", "1uF", 120.6, 119.0, "VBAT", "GND")
 place("Button_Switch_SMD:SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010", "SW1", "Side tact",
       BX + BW - 1.8, 129.0, 90, pads={"1": "BTN", "2": "GND"})   # actuator 0.24 mm proud of the edge
@@ -166,7 +167,7 @@ C("C9", "4.7uF", UX - 3.25, 116.0, "DEC0", "GND", rot=270)  # right below pin 24
 # --- power band: ferrite, VBAT caps, charger, CC resistors
 place("Inductor_SMD:L_0805_2012Metric", "FB1", "22R@100MHz 6A", 100.4, 115.65, 0,
       pads={"1": "VBAT", "2": "VDD_NRF"})
-C("C3", "10uF", 100.1, 117.5, "VBAT", "GND")
+C("C3", "47uF", 100.1, 117.5, "VBAT", "GND")
 C("C4", "1uF", 100.1, 119.1, "VBAT", "GND")
 place("Package_TO_SOT_SMD:SOT-23-5", "U2", "TP4054", 103.6, 123.3, 0,    # next to the USB-C VBUS pins
       pads={"2": "GND", "3": "VBAT", "4": "VBUS", "5": "PROG"})
@@ -183,10 +184,7 @@ place("Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "
 # Rotated so D+/D- face down (to the USB-C), UART/DTR/RTS face left, VBUS/RST face right.
 place("Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm", "U5", "CP2102N-A02-GQFN24", 115.2, 123.8, 90,
       pads={"3": "USB_DP", "4": "USB_DM", "5": "V3U", "6": "V3U", "7": "VBUS", "8": "USB_VSNS",
-            "9": "CP_RST", "2": "GND", "25": "GND", "19": "CP_RTS", "20": "CP_RXD", "21": "CP_TXD",
-            "23": "CP_DTR"})
-place("Package_TO_SOT_SMD:SOT-23", "Q2", "DTC114E", 110.4, 123.3, 180,     # pins 1/2 face U5: E-RTS top, B-DTR bottom
-      pads={"1": "CP_DTR", "2": "CP_RTS", "3": "nRESET"})
+            "9": "CP_RST", "2": "GND", "25": "GND", "20": "CP_RXD", "21": "CP_TXD"})
 # right of U5, in pin order: RST pull-up, VBUS-sense divider, VREGIN cap; USB_DET divider
 R("R11", "10k", 119.4, 122.9, "V3U", "CP_RST", fp=R04)
 R("R10", "47.5k", 119.4, 124.0, "USB_VSNS", "GND", fp=R04)
@@ -376,7 +374,7 @@ def wirepad(ref, val, x, y, size, n):
 
 # same top-to-bottom order as the SiP pins they come from (no crossings)
 DBG = [("TP8", "CK", "SWDCLK"), ("TP7", "IO", "SWDIO"), ("TP9", "RST", "nRESET_PAD"),
-       ("TP10", "VT", "+3V0"), ("TP11", "GND", "GND")]          # UART log now via USB-C
+       ("TP10", "VT", "+3V3"), ("TP11", "GND", "GND")]          # UART log now via USB-C
 for i, (ref, val, n) in enumerate(DBG):
     wirepad(ref, val, 99.2, 101.8 + i * 1.8, 0.9, n)
 wirepad("TP1", "BAT+", 114.0, 128.6, 1.5, "VBAT")
@@ -410,6 +408,8 @@ def heart_silk(offset=2.1):
     or leave the board."""
     pads = [q for f_ in board.GetFootprints() if not f_.IsFlipped() for q in f_.Pads() if q.IsOnLayer(pn.F_Cu)]
     boxes = [crtyd(f_) for f_ in board.GetFootprints() if not f_.IsFlipped() and not f_.GetReference().startswith("D")]
+    dots = [(pn.ToMM(it.GetCenter().x), pn.ToMM(it.GetCenter().y)) for f_ in board.GetFootprints()
+            for it in f_.GraphicalItems() if it.GetLayer() == pn.F_SilkS and it.GetShape() == pn.SHAPE_T_CIRCLE]
     cur = heart_curve(n=1600)
     e = (BX + 0.45, BY + 0.45, BX + BW - 0.45, BY + BH - 0.45)
     run = []
@@ -429,7 +429,8 @@ def heart_silk(offset=2.1):
         if abs(x_ - HEART_CX) < 0.6 and y_ < HC[1]:          # the dip: straight up
             nx, ny = 0.0, -1.0
         px, py = x_ + nx * offset, y_ + ny * offset
-        ok = e[0] < px < e[2] and e[1] < py < e[3] and min(math.dist((px, py), (q[0], q[1])) for q in HEART) > 1.9
+        ok = e[0] < px < e[2] and e[1] < py < e[3] and min(math.dist((px, py), (q[0], q[1])) for q in HEART) > 1.9 \
+            and min(math.dist((px, py), d_) for d_ in dots) > 0.55          # LED pin-1 dots
         if ok:                                               # stay off other parts (their silk)
             ok = not any(bx.Inflate(mm(0.25)).Contains(V(px, py)) if False else
                          (pn.ToMM(bx.GetLeft()) - 0.25 < px < pn.ToMM(bx.GetRight()) + 0.25 and
@@ -523,7 +524,7 @@ path([vdd, pn.VECTOR2I(c6.x, vdd.y)], net_of("U1", "14"), w=0.3)
 path([c5, c6], net_of("U1", "14"), w=0.3)
 g65, c10 = pad_pos("U1", "65"), pad_pos("C10", "1")
 path([g65, pn.VECTOR2I(g65.x, c10.y + mm(0.7)), pn.VECTOR2I(c10.x, c10.y + mm(0.3)), c10], net_of("U1", "65"), w=0.2)
-c11 = pad_pos("C11", "1")            # 4.7 uF: short stub onto the +3V0 lane along the right side
+c11 = pad_pos("C11", "1")            # 4.7 uF: short stub onto the +3V3 lane along the right side
 path([c11, pn.VECTOR2I(mm(122.45), c11.y)], net_of("U1", "65"), w=0.2)
 def via(x, y, n):
     v = pn.PCB_VIA(board)
@@ -568,7 +569,7 @@ via(104.9, 113.35, VCCN)
 path([p19, V(105.5, Y(p19)), V(104.9, 113.35)], VCCN, w=0.15)
 bpath([(104.9, 113.35), (104.9, 116.2), (108.9, 116.2)], VCCN)
 
-# +3V0 from the LDO (right column) to the VDD_GPIO caps: along the right and top edge
+# +3V3 from the LDO (right column) to the VDD_GPIO caps: along the right and top edge
 u3o = pad_pos("U3", "2")
 G = net_of("U1", "65")
 path([u3o, V(122.45, Y(u3o)), V(122.45, 101.6), V(121.6, 100.55), V(X(c10), 100.55), c10], G, w=0.2)  # cut the rounded corner
@@ -587,8 +588,9 @@ for p in board.FindFootprintByReference("SW1").Pads():
         sw = p.GetPosition()
 path([b49, V(118.45, Y(b49))], BTNN, w=0.15)
 via(118.45, Y(b49), BTNN)
-bpath([(118.45, Y(b49)), (119.2, Y(b49) + 0.75), (119.2, 116.0), (118.0, 116.0), (118.0, Y(sw)), (X(sw), Y(sw))], BTNN)
-via(X(sw), Y(sw), BTNN)
+bpath([(118.45, Y(b49)), (119.2, Y(b49) + 0.75), (119.2, 116.0), (118.0, 116.0), (118.0, Y(sw)), (X(sw) - 1.5, Y(sw))], BTNN)
+via(X(sw) - 1.5, Y(sw), BTNN)                   # beside the switch pad, not in it (no solder wicking)
+path([V(X(sw) - 1.5, Y(sw)), sw], BTNN, w=0.15)
 
 # USB D+/D-: CP2102N -> via -> inner layer 3 -> tie vias under the USB-C body -> both
 # contact rows (A6/B6 = D+, A7/B7 = D-), so the pair never crosses anything on top
@@ -642,15 +644,6 @@ via(104.3, 111.0, RSTN_)                 # clear of the SIM holder's shield pad 
 xr = X(pad_pos("U4", "1"))
 ipath([(104.3, 111.0), (105.4, 111.0), (xr, 111.0 + xr - 105.4), (xr, Y(pad_pos("U4", "1")) - 0.75)], RSTN_, w=0.15)
 
-# nRESET from the auto-reset transistor: via next to Q2, bottom layer up the free left
-# side, via next to SiP pin 9 (the short top-side links are left to the router)
-q2c, p9 = pad_pos("Q2", "3"), pad_pos("U1", "9")
-NRN = net_of("U1", "9")
-path([q2c, V(108.5, Y(q2c))], NRN, w=0.15)
-via(108.5, Y(q2c), NRN)
-bpath([(108.5, Y(q2c)), (103.8, Y(q2c)), (102.3, Y(q2c) - 1.5), (102.3, 108.1), (103.2, 107.2), (104.6, 107.2)], NRN)
-via(104.6, 107.2, NRN)
-path([V(104.6, 107.2), V(105.2, Y(p9)), p9], NRN, w=0.15)
 
 # VBAT to the LED load switch: down the free lane along the left board edge to FB1
 u6i, fb1 = pad_pos("U6", "1"), pad_pos("FB1", "1")
@@ -676,6 +669,9 @@ def via_spot(pad_ref, pad_num, toward=None, r_list=(0.9, 1.1, 1.3)):
             ok = True
             for f_ in board.GetFootprints():
                 for q in f_.Pads():
+                    if q.GetAttribute() == pn.PAD_ATTRIB_SMD and any(
+                            q.IsOnLayer(L) and q.GetEffectiveShape(L).Collide(c_, mm(0.1)) for L in (pn.F_Cu, pn.B_Cu)):
+                        ok = False                     # no via in/at an SMD pad, same net too
                     if q.GetNetCode() == own and own:
                         continue
                     for L in (pn.F_Cu, pn.B_Cu):
@@ -705,6 +701,14 @@ path([pn.VECTOR2I(int(_v[0]), int(_v[1])), u7a], LDN, w=0.15)
 # ENABLE: pin 10 straight left to R4's ENABLE pad (between the nRESET and VDD tracks)
 p10, r4e = pad_pos("U1", "10"), pad_pos("R4", "2")
 path([p10, V(102.4, Y(p10)), r4e], net_of("U1", "10"), w=0.15)
+# UART_RX (pin 12 -> R13): left past C37, down the bottom side beside the SIM holder's shield
+# tab, back up and diagonally to R13 (the autorouter lost this one once C37 was added)
+_RXN, _p12 = net_of("U1", "12"), pad_pos("U1", "12")
+path([_p12, V(106.23, 109.11), V(104.96, 109.11)], _RXN, w=0.15)
+via(104.96, 109.11, _RXN)
+bpath([(104.96, 109.11), (104.96, 112.14), (105.66, 112.84), (105.66, 114.35)], _RXN)
+via(105.66, 114.35, _RXN)
+path([V(105.66, 114.35), V(105.66, 116.21), V(107.91, 118.46), pad_pos("R13", "2")], _RXN, w=0.15)
 # charger output: C2 (VBAT pad) joins the battery line along the left edge lane to FB1
 c2v = pad_pos("C2", "1")
 path([fb1, V(98.75, Y(fb1) + 0.6), V(98.75, Y(c2v)), c2v], net_of("C2", "1"), w=0.3)
@@ -729,9 +733,6 @@ via(118.9, 119.9, VB)                    # next to C7 (LDO input)
 ipath([(112.0, 125.0), (118.9, 119.9)], VB, w=0.3)
 path([V(118.9, 119.9), pad_pos("C7", "1")], VB, w=0.3)
 
-# auto-reset handshake: Q2 E/B straight across to U5 RTS/DTR
-path([pad_pos("Q2", "2"), pad_pos("U5", "19")], net_of("Q2", "2"), w=0.15)
-path([pad_pos("Q2", "1"), pad_pos("U5", "23")], net_of("Q2", "1"), w=0.15)
 # UART between the series resistors and the CP2102N, past Q2 on inner layer 3 (the autorouter
 # found this once and missed it later, so it is fixed now): RXD dives next to R12 and comes up
 # between Q2's pins, TXD dives next to R13 and comes up right at the CP2102N pin
@@ -811,6 +812,9 @@ def via_free(x_, y_, code):
         return False
     for f_ in board.GetFootprints():
         for q in f_.Pads():
+            if q.GetAttribute() == pn.PAD_ATTRIB_SMD and any(
+                    q.IsOnLayer(L) and q.GetEffectiveShape(L).Collide(c_, mm(0.1)) for L in (pn.F_Cu, pn.B_Cu)):
+                return False                           # no via in/at an SMD pad, same net too
             if q.GetNetCode() == code and code:
                 continue
             for L in (pn.F_Cu, pn.B_Cu):
@@ -965,11 +969,30 @@ for k in range(1, HEART_N):
     link("D%d" % (2 + k), "1", "D%d" % (3 + k), "3")
 
 
+# every LED supply pad gets its own via into the heart's VLED plane (inside the plane outline)
+for i in range(HEART_N):
+    _ref = "D%d" % (3 + i)
+    _pc = pad_pos(_ref, "4")
+    _n = net_of(_ref, "4")
+    for _v in spots(_pc, V(*HC), rs=(0.9, 1.1, 1.3, 1.6, 2.0)):
+        if in_outline(pn.ToMM(_v.x), pn.ToMM(_v.y), 0.7) and via_free(_v.x, _v.y, _n.GetNetCode()) \
+                and seg_clear(_pc, _v, pn.F_Cu, _n.GetNetCode()):
+            via(pn.ToMM(_v.x), pn.ToMM(_v.y), _n)
+            track(_pc, _v, _n, 0.2)
+            break
+    else:
+        LINKFAIL.append(_ref + ".4 VLED via")
 print("links that found no free path:", LINKFAIL or "none")
 failed = [tp[0] for tp in TESTPADS if tp[2] != "GND" and not connect_testpad(tp[0])]
 if not connect_testpad("TP10"):
     failed.append("TP10")
 print("test pads without a fixed link (left to the router):", failed or "none")
+
+# pads soldered with an iron (bottom side) get thermal spokes instead of a solid pour joint
+for f_ in board.GetFootprints():
+    if f_.IsFlipped():
+        for q in f_.Pads():
+            q.SetLocalZoneConnection(pn.ZONE_CONNECTION_THERMAL)
 
 pcblib.link_symbols(board, os.path.join(HW, "sch_uuids.json"), NAME + ".kicad_sch")
 pcblib.save_custom_footprints(board, os.path.join(HW, "keychain.pretty"))

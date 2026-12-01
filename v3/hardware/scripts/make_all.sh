@@ -12,6 +12,10 @@ python3 scripts/gen_schematic.py
 $KPY scripts/build_pcb.py 2>&1 | grep -v -E "wxApp|memory leak|image handler"
 $KPY scripts/route.py "$JAR" 2>&1 | grep -E "GND|attempt|freerouting|routed"
 
+# refill every zone with kicad-cli: it applies the custom rules (.kicad_dru); pcbnew's
+# Python zone filler does not
+kicad-cli pcb drc --refill-zones --save-board -o /tmp/v3_refill.rpt $N.kicad_pcb >/dev/null || true
+
 kicad-cli sch erc --severity-all --exit-code-violations -o /tmp/v3_erc.rpt $N.kicad_sch >/dev/null \
   || { cat /tmp/v3_erc.rpt; exit 1; }
 kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations --format json \

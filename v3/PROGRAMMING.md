@@ -26,11 +26,11 @@ Looking at the bottom side, top to bottom: **CK, IO, RST, VT, GND** (1.8 mm pitc
  │ GP3  (pin 5) ├──[100 Ω]──────────────  IO   (SWDIO)
  │ GND  (pin 3) ├───────────────────────  GND
  │              │                         RST  (optional, see below)
- │              │                         VT   (leave open, or use it to check the board is powered: 3.0 V)
+ │              │                         VT   (leave open, or use it to check the board is powered: 3.3 V)
  └──────────────┘
 ```
 
-- **100 Ω in series** on CK and IO. The Pico drives 3.3 V and the nRF9151 runs its I/O at 3.0 V. The resistors limit the current into the protection diodes. Leave them out only if you have nothing at hand; it usually works without them, but it isn't nice.
+- **100 Ω in series** on CK and IO is good practice: it damps ringing on the wires. Both sides run at 3.3 V, so it also works without them.
 - **Power the keychain from its own battery or from USB-C**, never from the Pico. The probe only talks to the chip.
 - **RST** isn't needed for normal flashing. If the chip ever won't respond, briefly touch RST to GND while the tool connects.
 - Pico pin numbers are the physical pins on the board's edge: pin 3 is a GND, pin 4 is GP2, pin 5 is GP3.
@@ -75,7 +75,9 @@ west flash                    # default runner = J-Link
 After the first SWD flash, MCUboot is on the chip:
 
 - Plugging in USB-C powers the CP2102N USB-serial chip. It shows up as `/dev/tty.usbserial-*` (macOS) or `COMx` (Windows; driver: Silicon Labs CP210x).
-- When the serial port opens, DTR/RTS reset the nRF9151 through Q2, the auto-reset transistor. MCUboot then waits about 0.5 s for an upload.
+- There is **no auto-reset** wire. The nRF9151's reset pin may not have anything pulling it up, so the USB chip is not connected to it. Instead the **running firmware** contains the mcumgr (SMP) service on this serial port:
+  - It receives the new image while the old one keeps running.
+  - Then it reboots, and MCUboot swaps the images.
 - Upload:
 
 ```sh
@@ -84,5 +86,7 @@ mcumgr --conntype serial --connstring "dev=/dev/tty.usbserial-XXXX,baud=115200" 
 mcumgr --conntype serial --connstring "dev=/dev/tty.usbserial-XXXX,baud=115200" reset
 ```
 
-- **Forced recovery:** hold the side button while resetting (or plugging in USB). MCUboot then stays in upload mode until a new image arrives.
+- **Forced recovery** (the app is broken and doesn't answer):
+  - Hold the side button while connecting the battery, or briefly short the **RST** pad to **GND**. MCUboot then stays in upload mode until a new image arrives.
+  - The SWD probe always works as a last resort.
 - The **log output** of the running firmware comes out of the same USB-C port (115200 baud, any serial terminal).
