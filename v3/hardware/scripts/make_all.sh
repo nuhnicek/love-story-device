@@ -4,22 +4,30 @@
 set -e
 cd "$(dirname "$0")/.."
 HW=$(pwd)
-KPY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
+# Python with the pcbnew module: KiCad's own on macOS, the system one on Linux (override with KPY=...)
+MAC_KPY=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
+if [ -z "$KPY" ]; then
+  if [ -x "$MAC_KPY" ]; then KPY=$MAC_KPY; else KPY=python3; fi
+fi
+"$KPY" -c "import pcbnew" 2>/dev/null || { echo "no pcbnew module in $KPY (set KPY=...)"; exit 1; }
+TMP=$(mktemp -d)
+# run a step, filter KiCad's noise, but stop on the step's own failure (sh has no pipefail)
+step() { "$@" > "$TMP/step.log" 2>&1 || { cat "$TMP/step.log"; echo "FAILED: $*"; exit 1; }; }
 JAR=${1:?usage: make_all.sh /path/to/freerouting-2.5.0.jar}
 N=keychain-v3
 
 python3 scripts/gen_schematic.py
-$KPY scripts/build_pcb.py 2>&1 | grep -v -E "wxApp|memory leak|image handler"
-$KPY scripts/route.py "$JAR" 2>&1 | grep -E "GND|attempt|freerouting|routed"
+step "$KPY" scripts/build_pcb.py; grep -v -E "wxApp|memory leak|image handler|Debug" "$TMP/step.log" || true
+step "$KPY" scripts/route.py "$JAR"; grep -E "GND|attempt|freerouting|routed" "$TMP/step.log" || true
 
 # refill every zone with kicad-cli: it applies the custom rules (.kicad_dru); pcbnew's
 # Python zone filler does not
-kicad-cli pcb drc --refill-zones --save-board -o /tmp/v3_refill.rpt $N.kicad_pcb >/dev/null || true
+kicad-cli pcb drc --refill-zones --save-board -o $TMP/v3_refill.rpt $N.kicad_pcb >/dev/null || true
 
-kicad-cli sch erc --severity-all --exit-code-violations -o /tmp/v3_erc.rpt $N.kicad_sch >/dev/null \
-  || { cat /tmp/v3_erc.rpt; exit 1; }
+kicad-cli sch erc --severity-all --exit-code-violations -o $TMP/v3_erc.rpt $N.kicad_sch >/dev/null \
+  || { cat $TMP/v3_erc.rpt; exit 1; }
 kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations --format json \
-  -o /tmp/v3_drc.json $N.kicad_pcb >/dev/null \
+  -o $TMP/v3_drc.json $N.kicad_pcb >/dev/null \
   || { python3 "$HW/../../hardware/scripts/drc_summary.py" $N.kicad_pcb --schematic-parity; exit 1; }
 echo "ERC, DRC, schematic parity: clean"
 
@@ -36,5 +44,5 @@ kicad-cli pcb export step --subst-models --force -o fab/$N.step $N.kicad_pcb >/d
 kicad-cli pcb render --side top --quality high -w 1400 -h 1700 -o fab/render-top.png $N.kicad_pcb >/dev/null
 kicad-cli pcb render --side bottom --quality high -w 1400 -h 1700 -o fab/render-bottom.png $N.kicad_pcb >/dev/null
 kicad-cli sch export pdf -o fab/schematic.pdf $N.kicad_sch >/dev/null
-$KPY scripts/bom.py 2>&1 | grep -v -E "wxApp|memory leak|image handler"
+step "$KPY" scripts/bom.py; grep -v -E "wxApp|memory leak|image handler|Debug" "$TMP/step.log" || true
 echo "done -> v3/hardware/fab/"

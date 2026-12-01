@@ -41,7 +41,7 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
 - **3.3 V for the I/O pins** (U3, XC6206P332MR, 1 µA): the same level as the USB-serial chip, so the UART needs no level shifting.
 - **Charger** (U2, TP4054) on USB-C:
   - **213 mA** (R3 = 4.7 k), which suits a 200–500 mAh cell. Use 3.3 k for 300 mA if the cell is at least 300 mAh.
-  - "USB plugged in" goes to P0.31 (VBUS/2); with the battery voltage the firmware knows when it's charging.
+  - "USB plugged in" goes to P0.31 (VBUS × 100/168 ≈ 3.0 V); with the battery voltage the firmware knows when it's charging.
 - **Battery voltage** is measured by the modem itself (`AT%XVBAT`), so there are no divider resistors.
 - **Nano-SIM** (J3, hinged holder on the bottom), with the ESD protection the SIM interface requires (U4).
   - U4 sits directly above the SIM contacts, as ESD protection should; its 100 nF (C13) is on the bottom next to the holder.
@@ -135,7 +135,7 @@ You need:
    - Then the wires to the battery and the motor.
 6. **First power-up, before connecting a battery:**
    - Put **3.8 V** on BAT+/− from a supply limited to ~100 mA. Idle current should be a few mA or less, with nothing getting warm.
-   - **VT** should read **3.0 V**.
+   - **VT** should read **3.3 V**.
    - Then plug in USB-C: about 213 mA should flow into a battery.
 7. **First flash, once, over SWD:**
    - Connect a debug probe to **CK/IO/RST/VT/GND**: a J-Link, the debug-out of an nRF9151 DK, or a borrowed / €5 Pico probe with pyOCD.
@@ -202,6 +202,12 @@ Four independent reviews checked every pin against the manufacturers' datasheets
 | Bottom pads soldered with an iron were solid in the ground pour | Thermal spokes on those pads and on the USB-C legs |
 | LED orientation was easy to get wrong by hand | White pin-1 dot next to every LED |
 | BOM | Dialight alternative removed; SIM holder `-A`; MCP73832 is the primary charger; USB_DET divider 68 k/100 k for 3.3 V |
+
+Follow-up check, the same day:
+- The fab files, BOM and position file were still from 30 Nov (old Q2, values, vias); all are now regenerated from the board.
+- Two VLED vias overlapped at D13 (DRC hole-to-hole warning). The via search now also avoids existing vias, of the same net too.
+- `build_pcb.py` had the old R11/R12/R13/R15/C16/C17 values; it now matches the schematic, so `make_all.sh` rebuilds this exact design. FB1 → C6 is a fixed 0.3 mm track.
+- `make_all.sh` also runs on Linux and stops when a step fails. The board was rebuilt with it: ERC, DRC (warnings included) and schematic↔PCB parity are all at 0.
 
 Left for later or for firmware:
 - **USB ESD protection:** no TVS on D+/D−.

@@ -77,7 +77,7 @@ text("I_chg = 1000 V / R3: 4.7k = 213 mA (200-500 mAh cells), 3.3k = 300 mA (>= 
 text("CHRG not used: firmware sees USB_DET + battery voltage. Alternative part: MCP73832 (not MCP73831)", 20.32, 91.44)
 
 # ============================================================ B: battery, VDD, VDD_GPIO
-box(15.24, 101.6, 142.24, 180.34, "B. Battery, nRF9151 supply, 3.0 V GPIO rail")
+box(15.24, 101.6, 142.24, 180.34, "B. Battery, nRF9151 supply, 3.3 V GPIO rail")
 pad("TP1", "BAT+", 25.4, 124.46, "VBAT", 1.5, rot=180)
 pad("TP2", "BAT-", 25.4, 144.78, "GND", 1.5)
 place("power:PWR_FLAG", "#FLG02", "PWR_FLAG", 35.56, 144.78, 0, "", {"1": "GND"})
@@ -95,7 +95,7 @@ place("Regulator_Linear:XC6206PxxxMR", "U3", "XC6206P332MR", 119.38, 157.48, 0,
 cap("C7", "1uF", 104.14, 160.02, "VBAT", "GND")
 cap("C8", "1uF", 134.62, 160.02, "+3V3", "GND")
 text("Battery straight to nRF9151 VDD (3.0-5.5 V) through FB1; no regulator needed", 20.32, 170.18)
-text("U3: 3.0 V for VDD_GPIO (Iq ~1 uA). It follows VDD up/down, as the nRF9151 requires", 20.32, 172.72)
+text("U3: 3.3 V for VDD_GPIO (Iq ~1 uA). Fed from VBAT, so it never rises above VDD", 20.32, 172.72)
 text("Battery voltage: read by the modem (AT%XVBAT), no divider", 20.32, 175.26)
 
 # ============================================================ C: nRF9151
@@ -180,10 +180,10 @@ for i, (ref, val, n) in enumerate(TESTPADS):
     pad(ref, val, 284.48 + (i % 6) * 20.32, 172.72 + (i // 6) * 10.16, n, 0.9,
         rot=0 if n == "GND" else 180)
 text("Program with any SWD probe: J-Link, nRF91 DK, or a Pico debugprobe + pyOCD", 274.32, 220.98)
-text("VT = 3.0 V target reference (do NOT power the board from the probe)", 274.32, 223.52)
+text("VT = 3.3 V target reference (do NOT power the board from the probe)", 274.32, 223.52)
 text("After that: firmware + log over USB-C (block H)", 274.32, 226.06)
 
-# ============================================================ H: USB-serial + auto reset
+# ============================================================ H: USB-serial
 box(408.94, 20.32, 581.66, 205.74, "H. USB-serial (CP2102N): flashing + log over USB-C")
 U5_NC = ("1", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "22", "23", "24")
 place("Interface_USB:CP2102N-Axx-xQFN24", "U5", "CP2102N-A02-GQFN24", 482.6, 104.14, 0,
@@ -233,7 +233,7 @@ for i in range(15):
     cap("C%d" % (22 + i), "100nF", x + 15.24, y, "VLED", "GND", fp=FP_C04)
 for i, t in enumerate([
         "U6 (load switch) powers the LEDs only while they light: these LEDs draw ~1 mA each even when dark.",
-        "U7 lifts the 3.0 V data from P0.06 to the LED supply level (the LEDs need 0.7 x VDD). R18 damps the line.",
+        "U7 lifts the 3.3 V data from P0.06 to the LED supply level (the LEDs need 0.7 x VDD). R18 damps the line.",
         "Wurth 1312020030000 (WS2812 protocol, 3.3-5.5 V, 5.5 mA/colour): full colour down to ~3.3 V battery.",
         "P0.19 = LED_EN (R17 keeps it off during reset), P0.06 = data. Zephyr: ws2812 driver over SPI or I2S."]):
     text(t, 20.32, 370.84 + i * 2.54)

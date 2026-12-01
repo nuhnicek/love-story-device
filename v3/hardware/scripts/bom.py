@@ -29,7 +29,7 @@ INFO = {
                            "Silicon Labs CP2102N-A02-GQFN24R"),
     "WS2812B-2020": ("Addressable RGB LED 2.0 x 2.0 mm (heart)", "Worldsemi WS2812B-2020 or XL-2020RGBC-WS2812B"),
     "TPS22917DBV": ("Load switch 1-5.5 V, SOT-23-6 (LED power off when idle)", "TI TPS22917DBVR"),
-    "SN74LV1T34DBV": ("Single buffer / level shifter, SOT-23-5 (LED data 3.0 V -> VLED)", "TI SN74LV1T34DBVR"),
+    "SN74LV1T34DBV": ("Single buffer / level shifter, SOT-23-5 (LED data 3.3 V -> VLED)", "TI SN74LV1T34DBVR"),
     "22.1k": ("Resistor 22.1 k 1% 0402 (VBUS sense divider)", "UNI-ROYAL 0402WGF2212TCE"),
     "47.5k": ("Resistor 47.5 k 1% 0402 (VBUS sense divider)", "UNI-ROYAL 0402WGF4752TCE"),
     "330R": ("Resistor 330 R 1% 0402 (LED data line)", "UNI-ROYAL 0402WGF3300TCE"),

@@ -9706,9 +9706,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "a3ace172-ebc6-58a9-854d-0af8aa80a75f")
+		(uuid "4439f122-8415-51ab-bf57-7e6ea3a787a3")
 	)
-	(text "B. Battery, nRF9151 supply, 3.0 V GPIO rail"
+	(text "B. Battery, nRF9151 supply, 3.3 V GPIO rail"
 		(exclude_from_sim no)
 		(at 16.51 105.41 0)
 		(effects
@@ -9718,7 +9718,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "072e8453-8092-5fe3-8359-7a3d83719d5d")
+		(uuid "ae85c87b-e7b6-5818-8bc2-7735702974bd")
 	)
 	(wire
 		(pts
@@ -11918,7 +11918,7 @@
 		)
 		(uuid "2cbb2c02-afb9-5dd4-b56b-69ab70c5a2d5")
 	)
-	(text "U3: 3.0 V for VDD_GPIO (Iq ~1 uA). It follows VDD up/down, as the nRF9151 requires"
+	(text "U3: 3.3 V for VDD_GPIO (Iq ~1 uA). Fed from VBAT, so it never rises above VDD"
 		(exclude_from_sim no)
 		(at 20.32 172.72 0)
 		(effects
@@ -11927,7 +11927,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2453daf5-84fc-5dbe-ac4f-d40ac244f537")
+		(uuid "4a6e32ef-d0ca-5db8-94d0-57d2a3b75546")
 	)
 	(text "Battery voltage: read by the modem (AT%XVBAT), no divider"
 		(exclude_from_sim no)
@@ -18640,7 +18640,7 @@
 		)
 		(uuid "5f8c4fcc-ab55-573f-829b-7d1520918651")
 	)
-	(text "VT = 3.0 V target reference (do NOT power the board from the probe)"
+	(text "VT = 3.3 V target reference (do NOT power the board from the probe)"
 		(exclude_from_sim no)
 		(at 274.32 223.52 0)
 		(effects
@@ -18649,7 +18649,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9d270147-0462-51b1-b234-18d99d6df331")
+		(uuid "ed8c2d8f-8e97-5555-86e8-a1aca7d2fe30")
 	)
 	(text "After that: firmware + log over USB-C (block H)"
 		(exclude_from_sim no)
@@ -27962,7 +27962,7 @@
 		)
 		(uuid "3003221e-afb8-55e9-8802-9d155e4ee16a")
 	)
-	(text "U7 lifts the 3.0 V data from P0.06 to the LED supply level (the LEDs need 0.7 x VDD). R18 damps the line."
+	(text "U7 lifts the 3.3 V data from P0.06 to the LED supply level (the LEDs need 0.7 x VDD). R18 damps the line."
 		(exclude_from_sim no)
 		(at 20.32 373.38 0)
 		(effects
@@ -27971,7 +27971,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2c8d21b8-256f-5847-99f1-6e8b94390722")
+		(uuid "1e87b7ec-22fb-50d0-bb1b-d74e9cc17952")
 	)
 	(text "Wurth 1312020030000 (WS2812 protocol, 3.3-5.5 V, 5.5 mA/colour): full colour down to ~3.3 V battery."
 		(exclude_from_sim no)

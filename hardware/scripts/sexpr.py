@@ -66,6 +66,15 @@ def first(node, key):
 
 
 def load_library(path):
+    """A .kicad_sym file, or (KiCad library repo layout) the .kicad_symdir folder
+    next to it that holds one file per symbol."""
+    import glob
+    import os
+    if not os.path.exists(path) and os.path.isdir(path[:-len(".kicad_sym")] + ".kicad_symdir"):
+        out = {}
+        for f in sorted(glob.glob(os.path.join(path[:-len(".kicad_sym")] + ".kicad_symdir", "*.kicad_sym"))):
+            out.update({s[1]: s for s in find(parse(open(f, encoding="utf-8").read()), "symbol")})
+        return out
     lib = parse(open(path, encoding="utf-8").read())
     return {s[1]: s for s in find(lib, "symbol")}
 

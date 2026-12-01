@@ -3,9 +3,9 @@
     "GenerationSoftware": {
       "Vendor": "KiCad",
       "Application": "Pcbnew",
-      "Version": "10.0.7"
+      "Version": "10.0.8"
     },
-    "CreationDate": "2026-11-30T09:07:01+01:00"
+    "CreationDate": "2026-12-01T20:59:38+01:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -24,8 +24,8 @@
   "DesignRules": [
     {
       "Layers": "Outer",
-      "PadToPad": 0.05,
-      "PadToTrack": 0.05,
+      "PadToPad": 0.13,
+      "PadToTrack": 0.13,
       "TrackToTrack": 0.13,
       "MinLineWidth": 0.112,
       "TrackToRegion": 0.25,

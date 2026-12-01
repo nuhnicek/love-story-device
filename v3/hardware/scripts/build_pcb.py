@@ -24,7 +24,7 @@ from pcblib import mm, V  # noqa: E402
 
 NAME = "keychain-v3"
 OUT = os.path.join(HW, NAME + ".kicad_pcb")
-FPLIB = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/"
+from schlib import FPDIR as FPLIB  # noqa: E402  (stock footprint folder, macOS or Linux)
 
 BX, BY, BW, BH, CORNER = 95.5, 84.0, 30.0, 50.0, 1.5   # 30 x 50 mm; heart area y 84-102, electronics below
 UX, UY = 112.0, 108.5          # nRF9151 centre
@@ -180,24 +180,24 @@ place("Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "
             "B1": "GND", "B12": "GND", "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP",
             "A7": "USB_DM", "B7": "USB_DM", "SH": "GND"})
 
-# --- USB-serial (CP2102N) + auto-reset: bottom right, between the U.FL and the button.
-# Rotated so D+/D- face down (to the USB-C), UART/DTR/RTS face left, VBUS/RST face right.
+# --- USB-serial (CP2102N): bottom right, between the U.FL and the button.
+# Rotated so D+/D- face down (to the USB-C), UART faces left, VBUS/RST face right.
 place("Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm", "U5", "CP2102N-A02-GQFN24", 115.2, 123.8, 90,
       pads={"3": "USB_DP", "4": "USB_DM", "5": "V3U", "6": "V3U", "7": "VBUS", "8": "USB_VSNS",
             "9": "CP_RST", "2": "GND", "25": "GND", "20": "CP_RXD", "21": "CP_TXD"})
 # right of U5, in pin order: RST pull-up, VBUS-sense divider, VREGIN cap; USB_DET divider
-R("R11", "10k", 119.4, 122.9, "V3U", "CP_RST", fp=R04)
+R("R11", "1k", 119.4, 122.9, "V3U", "CP_RST", fp=R04)
 R("R10", "47.5k", 119.4, 124.0, "USB_VSNS", "GND", fp=R04)
 R("R9", "22.1k", 119.4, 125.1, "VBUS", "USB_VSNS", fp=R04)
-C("C16", "1uF", 119.4, 121.8, "VBUS", "GND", rot=180, fp=C04)   # GND pad towards U5 (open pour)
-R("R15", "100k", 121.6, 122.9, "VBUS", "USB_DET", fp=R04)
+C("C16", "4.7uF", 119.4, 121.8, "VBUS", "GND", rot=180, fp=C04)   # GND pad towards U5 (open pour)
+R("R15", "68k", 121.6, 122.9, "VBUS", "USB_DET", fp=R04)
 R("R16", "100k", 121.6, 124.0, "USB_DET", "GND", fp=R04)
 # below U5: its 3.3 V regulator caps (VDD/VIO pins are at its bottom right)
-C("C17", "1uF", 117.0, 127.2, "V3U", "GND", fp=C04)
+C("C17", "4.7uF", 117.0, 127.2, "V3U", "GND", fp=C04)
 C("C18", "100nF", 117.0, 128.3, "V3U", "GND", fp=C04)
 # UART series resistors (anywhere on the line): above the charger
-R("R12", "4.7k", 105.4, 121.0, "UART_TX", "CP_RXD", fp=R04)
-R("R13", "4.7k", 107.4, 121.0, "CP_TXD", "UART_RX", fp=R04)
+R("R12", "10k", 105.4, 121.0, "UART_TX", "CP_RXD", fp=R04)
+R("R13", "10k", 107.4, 121.0, "CP_TXD", "UART_RX", fp=R04)
 # USB-C CC pull-downs right above the CC pins
 R("R1", "5.1k", 104.6, 125.55, "CC1", "GND", rot=180, fp=R04)
 R("R2", "5.1k", 107.7, 125.55, "CC2", "GND", rot=180, fp=R04)
@@ -522,6 +522,9 @@ def net_of(ref, num):
 vdd, c5, c6 = pad_pos("U1", "14"), pad_pos("C5", "1"), pad_pos("C6", "1")
 path([vdd, pn.VECTOR2I(c6.x, vdd.y)], net_of("U1", "14"), w=0.3)
 path([c5, c6], net_of("U1", "14"), w=0.3)
+# FB1 -> C6, fixed at full width (the router used to reach C6 through the 0.2 mm test-pad stub)
+fbo = pad_pos("FB1", "2")
+path([fbo, pn.VECTOR2I(c6.x, fbo.y - (c6.x - fbo.x)), c6], net_of("U1", "14"), w=0.3)
 g65, c10 = pad_pos("U1", "65"), pad_pos("C10", "1")
 path([g65, pn.VECTOR2I(g65.x, c10.y + mm(0.7)), pn.VECTOR2I(c10.x, c10.y + mm(0.3)), c10], net_of("U1", "65"), w=0.2)
 c11 = pad_pos("C11", "1")            # 4.7 uF: short stub onto the +3V3 lane along the right side
@@ -680,6 +683,8 @@ def via_spot(pad_ref, pad_num, toward=None, r_list=(0.9, 1.1, 1.3)):
                     if q.GetDrillSize().x and math.hypot(q.GetPosition().x - x_, q.GetPosition().y - y_) < q.GetDrillSize().x / 2 + mm(0.55):
                         ok = False
             for t_ in board.GetTracks():
+                if t_.GetClass() == "PCB_VIA" and math.hypot(t_.GetPosition().x - x_, t_.GetPosition().y - y_) < mm(0.85):
+                    ok = False                         # any via, same net too: hole-to-hole + copper gap
                 if t_.GetNetCode() != own and t_.GetEffectiveShape(t_.GetLayer() if t_.GetClass() != "PCB_VIA" else pn.F_Cu).Collide(c_, mm(0.15)):
                     ok = False
             if ok:
@@ -733,9 +738,9 @@ via(118.9, 119.9, VB)                    # next to C7 (LDO input)
 ipath([(112.0, 125.0), (118.9, 119.9)], VB, w=0.3)
 path([V(118.9, 119.9), pad_pos("C7", "1")], VB, w=0.3)
 
-# UART between the series resistors and the CP2102N, past Q2 on inner layer 3 (the autorouter
+# UART between the series resistors and the CP2102N, on inner layer 3 (the autorouter
 # found this once and missed it later, so it is fixed now): RXD dives next to R12 and comes up
-# between Q2's pins, TXD dives next to R13 and comes up right at the CP2102N pin
+# where Q2's pins used to be, TXD dives next to R13 and comes up right at the CP2102N pin
 _RX, _TX = net_of("U5", "20"), net_of("U5", "21")
 path([V(105.91, 121.0), V(105.91, 122.19)], _RX, w=0.15)
 via(105.91, 122.19, _RX)
@@ -823,6 +828,8 @@ def via_free(x_, y_, code):
             if q.GetDrillSize().x and math.hypot(q.GetPosition().x - x_, q.GetPosition().y - y_) < q.GetDrillSize().x / 2 + mm(0.6):
                 return False
     for t_ in board.GetTracks():
+        if t_.GetClass() == "PCB_VIA" and math.hypot(t_.GetPosition().x - x_, t_.GetPosition().y - y_) < mm(0.85):
+            return False                               # any via, same net too: hole-to-hole + copper gap
         if t_.GetNetCode() == code:
             continue
         L = pn.F_Cu if t_.GetClass() == "PCB_VIA" else t_.GetLayer()

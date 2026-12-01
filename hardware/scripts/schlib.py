@@ -8,12 +8,26 @@ Usage: sheet = Sheet(project, out_path, power={...}); sheet.place(...); sheet.wr
 import copy
 import json
 import math
+import os
 import uuid
 
 import sexpr
 from sexpr import Q, first, find
 
-SYMDIR = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols/"
+def _libdir(kind, env):
+    """KiCad's stock library folder: $KICAD10_<kind>_DIR, else the macOS app, else Linux installs."""
+    cands = [os.environ.get(env, ""),
+             "/Applications/KiCad/KiCad.app/Contents/SharedSupport/%s/" % kind,
+             "/usr/share/kicad/%s/" % kind,
+             os.path.expanduser("~/kicad/libraries/kicad-%s/" % kind)]
+    for c in cands:
+        if c and os.path.isdir(c):
+            return os.path.join(c, "")
+    raise SystemExit("KiCad %s library not found; set %s" % (kind, env))
+
+
+SYMDIR = _libdir("symbols", "KICAD10_SYMBOL_DIR")
+FPDIR = _libdir("footprints", "KICAD10_FOOTPRINT_DIR")
 STUB = 2.54
 _libs = {}
 
