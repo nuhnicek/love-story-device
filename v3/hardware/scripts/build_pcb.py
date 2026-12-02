@@ -140,9 +140,11 @@ R("R8", "100k", 120.25, 101.5, "GATE", "GND")
 place("Package_TO_SOT_SMD:SOT-23", "Q1", "AO3400A", 120.6, 104.6, 90,
       pads={"1": "GATE", "2": "GND", "3": "MOT_N"})
 place("Diode_SMD:D_SOD-123", "D1", "1N4148W", 120.6, 109.4, 90, pads={"1": "VBAT", "2": "MOT_N"})
-place("Package_TO_SOT_SMD:SOT-23-3", "U3", "XC6206P332MR", 120.6, 114.2, 90,
-      pads={"1": "GND", "2": "+3V3", "3": "VBAT"})
-C("C8", "1uF", 120.6, 117.4, "+3V3", "GND")
+place("Package_TO_SOT_SMD:SOT-23-5", "U3", "TPS7A0533PDBV", 120.6, 114.2, 0,   # OUT top right, EN bottom left
+      pads={"1": "VBAT", "2": "GND", "3": "LDO_EN", "5": "+3V3"})
+C("C8", "1uF", 123.5, 114.025, "+3V3", "GND", rot=270)      # in the free right strip, pad 1 level with OUT
+R("R19", "2.2M", 119.5, 117.25, "VBAT", "LDO_EN", rot=90, fp=R04)   # EN delay (VDD_GPIO after ENABLE)
+C("C38", "100nF", 120.6, 117.25, "LDO_EN", "GND", rot=270, fp=C04)
 C("C7", "1uF", 120.6, 119.0, "VBAT", "GND")
 place("Button_Switch_SMD:SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010", "SW1", "Side tact",
       BX + BW - 1.8, 129.0, 90, pads={"1": "BTN", "2": "GND"})   # actuator 0.24 mm proud of the edge
@@ -202,7 +204,7 @@ R("R13", "10k", 107.4, 121.0, "CP_TXD", "UART_RX", fp=R04)
 R("R1", "5.1k", 104.6, 125.55, "CC1", "GND", rot=180, fp=R04)
 R("R2", "5.1k", 107.7, 125.55, "CC2", "GND", rot=180, fp=R04)
 
-# --- RGB heart: 20 x Wurth WL-ICLED 2020 on a heart curve, each turned along the curve,
+# --- RGB heart: 15 x Wurth WL-ICLED 2020 on a heart curve, each turned along the curve,
 # equal spacing (chord) so neighbours never get closer than ~3.3 mm; drivers sit inside
 import json  # noqa: E402
 import math  # noqa: E402
@@ -271,7 +273,7 @@ json.dump({"outline": _outline}, open(os.path.join(HW, "heart_outline.json"), "w
 # drivers inside the heart: load switch (left), level shifter (right), next to their pins
 U6X, U6Y, U7X, U7Y = 106.0, 92.0, 115.0, 92.0
 place("Package_TO_SOT_SMD:SOT-23-6", "U6", "TPS22917DBV", U6X, U6Y, 0,
-      pads={"1": "VBAT", "2": "GND", "3": "LED_EN", "6": "VLED"})
+      pads={"1": "VBAT", "2": "GND", "3": "LED_EN", "5": "VLED", "6": "VLED"})   # QOD tied to VOUT
 C("C19", "1uF", U6X - 3.1, U6Y - 0.95, "VBAT", "GND", fp=C04, rot=180)   # VBAT pad towards pin 1
 R("R17", "100k", U6X + 1.5, U6Y + 2.7, "LED_EN", "GND", fp=R04)
 C("C20", "10uF", U6X + 4.0, U6Y + 0.5, "VLED", "GND", rot=270)         # beside U6's output pin
@@ -467,6 +469,7 @@ silk("+", 114.0, 127.1, 0.9)
 silk("-", 116.8, 127.1, 0.9)
 silk("MOT", 120.3, 116.1, 0.8)
 silk("+", 117.8, 117.4, 0.8)
+silk("-", 122.8, 117.4, 0.8)
 silk("SIM", UX, 117.0, 0.8)
 silk("TOUCH v3", HEART_CX, HC[1] + 1.0, 0.8)
 for ref, lab, n, x, y, dx, dy in TESTPADS:
@@ -573,8 +576,13 @@ path([p19, V(105.5, Y(p19)), V(104.9, 113.35)], VCCN, w=0.15)
 bpath([(104.9, 113.35), (104.9, 116.2), (108.9, 116.2)], VCCN)
 
 # +3V3 from the LDO (right column) to the VDD_GPIO caps: along the right and top edge
-u3o = pad_pos("U3", "2")
+u3o = pad_pos("U3", "5")
 G = net_of("U1", "65")
+path([u3o, pad_pos("C8", "1")], G, w=0.2)            # output cap straight right of OUT, across the lane
+# LDO enable delay: EN pad -> R19 / C38 right below, R19's other end to C7's VBAT pad
+EN = net_of("U3", "3")
+path([pad_pos("U3", "3"), V(X(pad_pos("R19", "2")), Y(pad_pos("U3", "3"))), pad_pos("R19", "2"), pad_pos("C38", "1")], EN, w=0.15)
+path([pad_pos("R19", "1"), pad_pos("C7", "1")], net_of("C7", "1"), w=0.2)
 path([u3o, V(122.45, Y(u3o)), V(122.45, 101.6), V(121.6, 100.55), V(X(c10), 100.55), c10], G, w=0.2)  # cut the rounded corner
 
 # ENABLE pull-up: R4's VDD pad (outer side) joins the C5/C6 VDD line through the gap
@@ -622,6 +630,7 @@ path([a7, V(106.85, 130.0)], DM, w=0.2)
 # VLED: load switch output straight to its 10 uF
 u6o, c20 = pad_pos("U6", "6"), pad_pos("C20", "1")
 path([u6o, c20], net_of("U6", "6"), w=0.3)
+path([pad_pos("U6", "5"), u6o], net_of("U6", "6"), w=0.2)   # QOD -> VOUT (neighbouring pins)
 
 # SIM_CLK: SiP pin 18 -> via left of the SiP (above the SIM-VCC via) -> inner layer 3
 # -> the CLK via next to U4

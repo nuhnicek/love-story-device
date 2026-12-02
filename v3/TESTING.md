@@ -70,7 +70,7 @@ Plug in USB-C, ideally through the USB power meter. **Current should settle belo
 | DET | ≈ 3.0 V (VBUS × 100/168) | 0 V: R15/R16 | |
 | BAT+ | ≈ 4.2 V (charger output with no battery; may wobble) | 0 V: charger U2 | |
 | VDD | same as BAT+ | 0 V: ferrite FB1 open | |
-| VT | 3.3 V | 0 V: LDO U3 | |
+| VT | 3.3 V (comes up ~50 ms after power, on purpose) | 0 V: LDO U3, or its EN delay R19/C38 | |
 | SIM | 0 V (modem off) | | |
 | VLED | 0 V (LEDs off) | ≈ BAT: load switch on, check R17 / U6 | |
 | GATE | 0 V | > 0 V: motor would run, check R8 | |
@@ -97,7 +97,7 @@ Unplug USB. Solder the LiPo, **red to BAT+**. Double-check polarity first: rever
 
 ## Step 6: First flash (SWD)
 
-See [PROGRAMMING.md](PROGRAMMING.md). The battery or USB must be connected, and **VT must read 3.3 V** before you connect the probe.
+See [PROGRAMMING.md](PROGRAMMING.md). Power it from the **battery** (or a 3.7–4.0 V current-limited supply on BAT+/−), not USB alone: without a battery the charger output wobbles and can brown out the chip mid-flash. **VT must read 3.3 V** before you connect the probe.
 
 | Check | ok? |
 |---|---|
@@ -117,7 +117,7 @@ These need the test firmware (one command per function over the USB serial conso
 | LED power | VLED | ≈ battery voltage while the heart is on, 0 V when off | ☐ |
 | LED data | LED | a few hundred mV to ~1 V average while data is being sent (pulses), 0 V idle; all 15 LEDs show the test colours | ☐ |
 | Serial | USB-C port | log text in a serial terminal (115200 baud) | ☐ |
-| Modem + SIM | SIM | 1.8 V (or 3.0 V, depending on the SIM) once the modem is switched on with a SIM inserted | ☐ |
+| Modem + SIM | SIM | 1.8 V (the nRF9151 only does 1.8 V SIMs; 1NCE is fine) once the modem is switched on with a SIM inserted | ☐ |
 | Network | log | modem registers on LTE-M (`+CEREG: 1` or `5`) with the antenna connected | ☐ |
 | Sleep current | battery meter | after the board goes to sleep: well under 1 mA average (expect tens of µA between paging wake-ups) | ☐ |
 

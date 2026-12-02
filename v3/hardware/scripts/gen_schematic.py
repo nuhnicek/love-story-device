@@ -28,6 +28,15 @@ SCH = os.path.join(HW, PROJECT + ".kicad_sch")
 
 v1 = sexpr.load_library(os.path.join(ROOT, "hardware", "keychain.kicad_sym"))
 CUSTOM = {"VBAT": v1["VBAT"], "TP4054": v1["TP4054"]}
+# TPS22917 with QOD (pin 5) as passive: TI allows QOD tied straight to VOUT, which ERC would
+# otherwise flag as open collector + power output
+_u6 = sexpr.flatten(schlib.stock("Power_Management"), "TPS22917DBV", "Power_Management")
+_u6[1] = v1["TP4054"][1].replace("TP4054", "TPS22917DBV")
+for _unit in sexpr.find(_u6, "symbol"):
+    for _p in sexpr.find(_unit, "pin"):
+        if sexpr.first(_p, "number")[1] == "5":
+            _p[1] = "passive"
+CUSTOM["TPS22917DBV"] = _u6
 with open(os.path.join(HW, PROJECT + ".kicad_sym"), "w") as f:
     f.write(sexpr.dump(["kicad_symbol_lib", ["version", 20241209],
                         ["generator", Q("gen_schematic.py")], ["generator_version", Q("10.0")]]
@@ -89,13 +98,16 @@ place("Device:FerriteBead", "FB1", "22R@100MHz 6A", 71.12, 121.92, 90,
 cap("C5", "47uF", 86.36, 134.62, "VDD_NRF", "GND")
 cap("C6", "1uF", 96.52, 134.62, "VDD_NRF", "GND")
 place("power:PWR_FLAG", "#FLG03", "PWR_FLAG", 111.76, 116.84, 180, "", {"1": "VDD_NRF"})
-place("Regulator_Linear:XC6206PxxxMR", "U3", "XC6206P332MR", 119.38, 157.48, 0,
-      "Package_TO_SOT_SMD:SOT-23-3", {"3": "VBAT", "2": "+3V3", "1": "GND"},
+place("Regulator_Linear:TPS7A0533PDBV", "U3", "TPS7A0533PDBV", 119.38, 157.48, 0,
+      "Package_TO_SOT_SMD:SOT-23-5", {"1": "VBAT", "2": "GND", "3": "LDO_EN", "5": "+3V3"}, nc=("4",),
       field_at={"Reference": (0, -7.62), "Value": (0, 7.62)})
+# Nordic: VDD_GPIO > 6 ms after VDD + ENABLE. EN threshold 0.4-0.9 V -> on after 22-78 ms (VBAT 4.2-3.0 V)
+res("R19", "2.2M", 86.36, 157.48, "VBAT", "LDO_EN", fp=FP_R04)
+cap("C38", "100nF", 93.98, 157.48, "LDO_EN", "GND", fp=FP_C04)
 cap("C7", "1uF", 104.14, 160.02, "VBAT", "GND")
 cap("C8", "1uF", 134.62, 160.02, "+3V3", "GND")
 text("Battery straight to nRF9151 VDD (3.0-5.5 V) through FB1; no regulator needed", 20.32, 170.18)
-text("U3: 3.3 V for VDD_GPIO (Iq ~1 uA). Fed from VBAT, so it never rises above VDD", 20.32, 172.72)
+text("U3: 3.3 V VDD_GPIO (Iq 1 uA), EN delayed 22-78 ms by R19/C38: on after VDD + ENABLE (Nordic > 6 ms)", 20.32, 172.72)
 text("Battery voltage: read by the modem (AT%XVBAT), no divider", 20.32, 175.26)
 
 # ============================================================ C: nRF9151
@@ -212,8 +224,8 @@ for i, t in enumerate([
 
 # ============================================================ I: RGB heart
 box(15.24, 259.08, 403.86, 386.08, "I. Heart: 15 addressable RGB LEDs (Wurth WL-ICLED 2020), switched off when idle")
-place("Power_Management:TPS22917DBV", "U6", "TPS22917DBV", 43.18, 289.56, 0, "Package_TO_SOT_SMD:SOT-23-6",
-      {"1": "VBAT", "2": "GND", "3": "LED_EN", "6": "VLED"}, nc=("4", "5"),
+place("keychain:TPS22917DBV", "U6", "TPS22917DBV", 43.18, 289.56, 0, "Package_TO_SOT_SMD:SOT-23-6",
+      {"1": "VBAT", "2": "GND", "3": "LED_EN", "5": "VLED", "6": "VLED"}, nc=("4",),   # QOD to VOUT: VLED drops fast when off
       field_at={"Reference": (0, -10.16), "Value": (0, 10.16)})
 cap("C19", "1uF", 22.86, 292.1, "VBAT", "GND", fp=FP_C04)
 res("R17", "100k", 25.4, 312.42, "LED_EN", "GND", fp=FP_R04)

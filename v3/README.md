@@ -38,7 +38,8 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
   - The support parts follow Nordic's reference and the open-source Makerdiary nRF9151
     Connect Kit (CC BY-SA 4.0): 47 µF + 1 µF on VDD, 10 k ENABLE pull-up + 100 nF, 4.7 µF on DEC0,
     100 nF + 4.7 µF on VDD_GPIO, 1 k + 100 nF on reset.
-- **3.3 V for the I/O pins** (U3, XC6206P332MR, 1 µA): the same level as the USB-serial chip, so the UART needs no level shifting.
+- **3.3 V for the I/O pins** (U3, TPS7A0533PDBV, 1 µA): the same level as the USB-serial chip, so the UART needs no level shifting.
+  - Its EN pin is delayed by R19/C38 (2.2 M, 100 nF): the I/O supply comes up 22–78 ms after the battery, after VDD and ENABLE, as Nordic requires (> 6 ms).
 - **Charger** (U2, TP4054) on USB-C:
   - **213 mA** (R3 = 4.7 k), which suits a 200–500 mAh cell. Use 3.3 k for 300 mA if the cell is at least 300 mAh.
   - "USB plugged in" goes to P0.31 (VBUS × 100/168 ≈ 3.0 V); with the battery voltage the firmware knows when it's charging.
@@ -82,6 +83,7 @@ Pins used: P0.05 motor PWM, P0.06 LED data, P0.19 LED power, P0.30 button, P0.31
 **PCB (JLCPCB):** upload `fab/keychain-v3-gerbers.zip` and choose:
 - **4 layers, 1.0 mm**, impedance stack-up **JLC04101H-7628**. The antenna trace is sized for it (0.35 mm over layer 2). Check it in JLC's impedance calculator.
 - **Surface finish: ENIG.** It isn't optional here: a flat finish matters for the nRF9151's pads underneath, and HASL is too uneven.
+- **Solder mask: green** (or purple). The nRF9151 pads leave 0.10 mm mask dams, which JLC only keeps on green/purple.
 - Via covering: tented. Silkscreen: any colour.
 - **Stencil:** order one with the PCB, **top side only, 0.10 mm thick**, framework-less is fine.
 
@@ -180,7 +182,7 @@ Checked and OK:
 - **Heart:** the LED chain runs on the bottom layer under the heart, and the LED supply is a plane on layer 3.
 - **Hand-routed nets:** the SIM lines, reset, enable, the battery feed to the regulator and the LED data were drawn as fixed tracks, so the result doesn't depend on autorouter luck.
 - **Charge status (CHRG):** dropped; the firmware uses *USB plugged in* plus the battery voltage instead.
-- **Result:** ERC, DRC and schematic↔PCB parity are clean. The board is 30 × 50 mm and has 83 parts.
+- **Result:** ERC, DRC and schematic↔PCB parity are clean. The board is 30 × 50 mm and has 85 parts.
 - **Test pads (added 2026-11-26):**
   - 12 labelled 0.9 mm pads on the bottom: 5V, V3U, DET, PRG, VDD, SIM, VLED, GATE, LED, BTN and 2 × GND.
   - Each one is wired with a fixed, collision-checked stub, so they don't depend on the autorouter.
@@ -198,6 +200,8 @@ Four independent reviews checked every pin against the manufacturers' datasheets
 | UART levels between the CP2102N (3.3 V) and the nRF (3.0 V) had no margin, and the nRF could back-power the unpowered CP2102N | VDD_GPIO raised to 3.3 V (XC6206P332MR); R12/R13 changed to 10 k; firmware keeps the UART pins off without USB |
 | No bulk capacitance for LTE transmit peaks (Nordic reference: 47 µF) | C3 and C5 changed to 47 µF |
 | No capacitor on ENABLE (Nordic recommends one) | C37 100 nF added |
+| VDD_GPIO (+3V3) came up ~2 ms *before* ENABLE; Nordic wants it > 6 ms *after* VDD + ENABLE (else undefined GPIO states, leakage) | U3 is now a TPS7A0533PDBV with EN delayed by R19 2.2 M / C38 100 nF (22–78 ms); C8 moved to the right edge |
+| U6 QOD pin was open, so VLED (11.6 µF) only bled away through LED leakage after switch-off | QOD tied to VOUT (TI's option): VLED drops to 0 V right away |
 | CP2102N decoupling below its datasheet, and its reset pull-up | C16/C17 changed to 4.7 µF; R11 changed to 1 k |
 | Bottom pads soldered with an iron were solid in the ground pour | Thermal spokes on those pads and on the USB-C legs |
 | LED orientation was easy to get wrong by hand | White pin-1 dot next to every LED |

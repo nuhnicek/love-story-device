@@ -5,7 +5,7 @@ Value,Designators,Qty/board,Footprint,Side,Fit,Description,Suggested MPN
 100nF,"C10, C12, C13",3,C_0603_1608Metric,bottom/top,,MLCC 100 nF 16 V X7R 0603,Samsung CL10B104KO8NNNC
 DNP,"C14, C15",2,C_0402_NoPaste,top,DNP,"Antenna tuning pad, NOT fitted (0402)",-
 4.7uF,"C16, C17",2,C_0402_1005Metric,top,,MLCC 4.7 uF 10 V X5R 0402,Murata GRM155R61A475MEAA
-100nF,"C18, C21, C22, C23, C24, C25, C26, C27, C28, C29, C30, C31, C32, C33, C34, C35, C36, C37",18,C_0402_1005Metric,top,,MLCC 100 nF 16 V X7R 0402,Samsung CL05B104KO5NNNC
+100nF,"C18, C21, C22, C23, C24, C25, C26, C27, C28, C29, C30, C31, C32, C33, C34, C35, C36, C37, C38",19,C_0402_1005Metric,top,,MLCC 100 nF 16 V X7R 0402,Samsung CL05B104KO5NNNC
 1uF,C19,1,C_0402_1005Metric,top,,MLCC 1 uF 25 V X5R 0402,Samsung CL05A105KA5NNNC
 10uF,C20,1,C_0603_1608Metric,top,,MLCC 10 uF 10 V X5R 0603,Samsung CL10A106KP8NNNC
 1N4148W,D1,1,D_SOD-123,top,,"Switching diode, SOD-123 (motor flyback)",Diodes 1N4148W-7-F
@@ -29,10 +29,11 @@ AO3400A,Q1,1,SOT-23,top,,"N-MOSFET 30 V 5.7 A, SOT-23 (motor driver)",AOS AO3400
 68k,R15,1,R_0402_1005Metric,top,,Resistor 68k 1% 0402 (USB_DET divider),UNI-ROYAL 0402WGF6802TCE
 100k,"R16, R17",2,R_0402_1005Metric,top,,Resistor 100k 1% 0402 (LED_EN pull-down; USB_DET divider),UNI-ROYAL 0402WGF1003TCE
 330R,R18,1,R_0402_1005Metric,top,,Resistor 330R 1% 0402 (LED data line),UNI-ROYAL 0402WGF3300TCE
+2.2M,R19,1,R_0402_1005Metric,top,,Resistor 2.2M 1% 0402 (VDD_GPIO enable delay),UNI-ROYAL 0402WGF2204TCE
 Side tact,SW1,1,SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010,top,,Side-push tactile switch 3.5 x 2.9 mm,Alps SKRTLAE010
 nRF9151-LACA,U1,1,Nordic_nRF9151-LAxx_LGA-80-33EP_12.1x11.1mm_P0.5mm,top,,"Nordic nRF9151 SiP: Cortex-M33 + LTE-M/NB-IoT modem + GNSS, LGA-80 12.1 x 11.1 mm",Nordic nRF9151-LACA (cut tape: nRF9151-LACA-R7)
 TP4054,U2,1,SOT-23-5,top,,"Li-ion/LiPo linear charger 4.2 V, SOT-23-5 (pin 1 STAT unused, 2 VSS, 3 VBAT, 4 VDD, 5 PROG), I = 1000 V / R3","Microchip MCP73832T-2ACI/OT (0.25 uA battery drain); or TP4054 (same pinout, ~6 uA). NOT the MCP73831"
-XC6206P332MR,U3,1,SOT-23-3,top,,"LDO 3.3 V 200 mA, Iq 1 uA, SOT-23, pins 1 VSS 2 VOUT 3 VIN (VDD_GPIO)",Torex XC6206P332MR-G (genuine Torex: some clones swap pins 2/3)
+TPS7A0533PDBV,U3,1,SOT-23-5,top,,"LDO 3.3 V 200 mA, Iq 1 uA, EN + active discharge, SOT-23-5 (pins 1 IN 2 GND 3 EN 4 NC 5 OUT; VDD_GPIO)",TI TPS7A0533PDBVR (the P = active discharge matters)
 TPD4E05U06DQA,U4,1,USON-10_2.5x1.0mm_P0.5mm,top,,"4-channel ESD array for the SIM lines, USON-10 2.5 x 1 mm",TI TPD4E05U06DQAR
 CP2102N-A02-GQFN24,U5,1,QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm,top,,"USB-UART bridge, QFN-24 4 x 4 (firmware updates + log over USB-C)",Silicon Labs CP2102N-A02-GQFN24R
 TPS22917DBV,U6,1,SOT-23-6,top,,"Load switch 1-5.5 V, SOT-23-6 (LED power off when idle)",TI TPS22917DBVR

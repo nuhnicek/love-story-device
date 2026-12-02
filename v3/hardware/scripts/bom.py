@@ -19,7 +19,8 @@ INFO = {
                      "Nordic nRF9151-LACA (cut tape: nRF9151-LACA-R7)"),
     "TP4054": ("Li-ion/LiPo linear charger 4.2 V, SOT-23-5 (pin 1 STAT unused, 2 VSS, 3 VBAT, 4 VDD, 5 PROG), I = 1000 V / R3",
                "Microchip MCP73832T-2ACI/OT (0.25 uA battery drain); or TP4054 (same pinout, ~6 uA). NOT the MCP73831"),
-    "XC6206P332MR": ("LDO 3.3 V 200 mA, Iq 1 uA, SOT-23, pins 1 VSS 2 VOUT 3 VIN (VDD_GPIO)", "Torex XC6206P332MR-G (genuine Torex: some clones swap pins 2/3)"),
+    "TPS7A0533PDBV": ("LDO 3.3 V 200 mA, Iq 1 uA, EN + active discharge, SOT-23-5 (pins 1 IN 2 GND 3 EN 4 NC 5 OUT; VDD_GPIO)",
+                      "TI TPS7A0533PDBVR (the P = active discharge matters)"),
     "AO3400A": ("N-MOSFET 30 V 5.7 A, SOT-23 (motor driver)", "AOS AO3400A"),
     "1N4148W": ("Switching diode, SOD-123 (motor flyback)", "Diodes 1N4148W-7-F"),
     "TPD4E05U06DQA": ("4-channel ESD array for the SIM lines, USON-10 2.5 x 1 mm",
@@ -52,12 +53,13 @@ CAPS = {("100nF", "0402"): ("MLCC 100 nF 16 V X7R 0402", "Samsung CL05B104KO5NNN
         ("47uF", "0603"): ("MLCC 47 uF 6.3 V X5R 0603 (LTE supply bulk)", "Samsung CL10A476MQ8NRNC"),
         ("4.7uF", "0402"): ("MLCC 4.7 uF 10 V X5R 0402", "Murata GRM155R61A475MEAA")}
 RCODE = {"0R": "0000", "100R": "1000", "330R": "3300", "1k": "1001", "4.7k": "4701", "5.1k": "5101",
-         "10k": "1002", "22.1k": "2212", "47.5k": "4752", "68k": "6802", "100k": "1003"}
+         "10k": "1002", "2.2M": "2204", "22.1k": "2212", "47.5k": "4752", "68k": "6802", "100k": "1003"}
 ROLE = {"R1": "USB-C CC", "R2": "USB-C CC", "R3": "charge current: 4.7 k = 213 mA, 3.3 k = 300 mA",
         "R4": "ENABLE pull-up", "R5": "reset series", "R6": "antenna series", "R7": "motor gate",
         "R8": "gate pull-down", "R9": "VBUS sense divider", "R10": "VBUS sense divider",
         "R11": "CP2102N reset pull-up", "R12": "UART series", "R13": "UART series",
-        "R15": "USB_DET divider", "R16": "USB_DET divider", "R17": "LED_EN pull-down", "R18": "LED data line"}
+        "R15": "USB_DET divider", "R16": "USB_DET divider", "R17": "LED_EN pull-down", "R18": "LED data line",
+        "R19": "VDD_GPIO enable delay"}
 
 
 def passive(val, fpn, refs):

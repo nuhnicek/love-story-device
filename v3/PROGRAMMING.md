@@ -31,7 +31,7 @@ Looking at the bottom side, top to bottom: **CK, IO, RST, VT, GND** (1.8 mm pitc
 ```
 
 - **100 Ω in series** on CK and IO is good practice: it damps ringing on the wires. Both sides run at 3.3 V, so it also works without them.
-- **Power the keychain from its own battery or from USB-C**, never from the Pico. The probe only talks to the chip.
+- **Power the keychain from its own battery** (USB-C alone is not a stable supply: the charger has no battery to regulate against), never from the Pico. The probe only talks to the chip.
 - **RST** isn't needed for normal flashing. If the chip ever won't respond, briefly touch RST to GND while the tool connects.
 - Pico pin numbers are the physical pins on the board's edge: pin 3 is a GND, pin 4 is GP2, pin 5 is GP3.
 
