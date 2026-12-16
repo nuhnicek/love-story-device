@@ -40,23 +40,20 @@ For more than one or two boards, make a small clip with **5 pogo pins (P75 type,
 ### Software (pyOCD)
 
 ```sh
-pip install pyocd
+pipx install pyocd
+# Linux, once: let your user open the probe without sudo
+sudo cp tools/60-pico-debugprobe.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
 pyocd list                              # the Pico shows up as "Debugprobe on Pico (CMSIS-DAP)"
-pyocd pack find nrf91                   # find the Nordic device pack for the nRF9151
-pyocd pack install <name from the list>
 ```
 
-The nRF Connect SDK builds the firmware (see `firmware/`, still to come). To flash it:
+pyOCD has no nRF9151 target and no CMSIS pack lists it. Use the built-in **`nrf91`** target:
+it was written for the nRF9160, which has the same flash controller, memory map and unlock.
+
+The firmware is in `firmware/` (build instructions there). To flash it:
 
 ```sh
-west build -b <our board> --sysbuild app        # app + MCUboot in one image
-west flash --runner pyocd                       # or: pyocd flash -t <nrf9151 target> build/merged.hex
-```
-
-**A brand-new chip may be read-protected (APPROTECT).** Run a full chip erase first. It also unlocks the chip:
-
-```sh
-pyocd erase --chip -t <nrf9151 target>
+pyocd erase --chip -t nrf91             # a brand-new chip may be read-protected (APPROTECT); this unlocks it
+pyocd flash -t nrf91 build-1/mcuboot/zephyr/zephyr.hex build-1/firmware/zephyr/zephyr.signed.hex
 ```
 
 **Modem firmware:** the nRF9151 ships with modem firmware already installed, so the first flash doesn't need it. Later modem updates go through the app (delta update over LTE, or a full update over USB-C), not through the probe.
@@ -74,7 +71,7 @@ west flash                    # default runner = J-Link
 
 After the first SWD flash, MCUboot is on the chip:
 
-- Plugging in USB-C powers the CP2102N USB-serial chip. It shows up as `/dev/tty.usbserial-*` (macOS) or `COMx` (Windows; driver: Silicon Labs CP210x).
+- Plugging in USB-C powers the CP2102N USB-serial chip. It shows up as `/dev/ttyUSB0` (Linux), `/dev/tty.usbserial-*` (macOS) or `COMx` (Windows; driver: Silicon Labs CP210x).
 - There is **no auto-reset** wire. The nRF9151's reset pin may not have anything pulling it up, so the USB chip is not connected to it. Instead the **running firmware** contains the mcumgr (SMP) service on this serial port:
   - It receives the new image while the old one keeps running.
   - Then it reboots, and MCUboot swaps the images.
@@ -82,7 +79,7 @@ After the first SWD flash, MCUboot is on the chip:
 
 ```sh
 # one-time: go install github.com/apache/mynewt-mcumgr-cli/mcumgr@latest   (or use nrfutil mcu-manager)
-mcumgr --conntype serial --connstring "dev=/dev/tty.usbserial-XXXX,baud=115200" image upload build/app/zephyr/zephyr.signed.bin
+mcumgr --conntype serial --connstring "dev=/dev/tty.usbserial-XXXX,baud=115200" image upload build-1/firmware/zephyr/zephyr.signed.bin
 mcumgr --conntype serial --connstring "dev=/dev/tty.usbserial-XXXX,baud=115200" reset
 ```
 

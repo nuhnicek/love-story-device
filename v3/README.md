@@ -146,7 +146,7 @@ You need:
 8. **From then on, over USB-C only:**
    - The board shows up as a USB serial port (CP2102N). Log: any serial terminal at 115200.
    - Update: `mcumgr --conntype serial --connstring "dev=<port>,baud=115200" image upload app.bin`, then `reset`.
-   - LTE-M test: the `at_client` sample over USB, `AT+CFUN=1`, then `AT+CEREG?`. Registration status 1 or 5 means LTE-M works with the 1NCE SIM.
+   - LTE-M test: in the firmware shell over USB (115200), `at AT+CEREG?`. Registration status 1 or 5 means LTE-M works with the 1NCE SIM.
 
 ## Design review (2026-11-25)
 

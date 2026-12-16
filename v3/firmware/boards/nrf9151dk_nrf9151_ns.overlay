@@ -1,0 +1,71 @@
+#include "../keychain_v3.dtsi"
+#include <zephyr/dt-bindings/led/led.h>
+
+/ {
+	zephyr,user {
+		btn-gpios = <&gpio0 30 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+		usb-det-gpios = <&gpio0 31 GPIO_ACTIVE_HIGH>;
+		led-en-gpios = <&gpio0 19 GPIO_ACTIVE_HIGH>; /* R17 holds it off in reset */
+		pwms = <&pwm0 0 PWM_USEC(50) PWM_POLARITY_NORMAL>; /* 20 kHz: no motor whine */
+	};
+
+	aliases {
+		led-strip = &heart;
+	};
+};
+
+/* motor gate (R8 pulls it low whenever the pin is released) */
+&pwm0_default {
+	group1 {
+		psels = <NRF_PSEL(PWM_OUT0, 0, 5)>;
+	};
+};
+
+&pwm0_sleep {
+	group1 {
+		psels = <NRF_PSEL(PWM_OUT0, 0, 5)>;
+		low-power-enable;
+	};
+};
+
+/*
+ * 15 x Wurth WL-ICLED 1312020030000 (WS2812 protocol, GRB) through U7. The I2S driver
+ * sends each LED bit as 4 bits at 3.2 MHz (LRCK 100 kHz, 16-bit stereo; MCK = 32 MHz / 10):
+ *   "1" = 1110 -> 0.94 us high, 0.31 us low   (datasheet T1H 0.75-1.05, T1L 0.15-0.45)
+ *   "0" = 1000 -> 0.31 us high, 0.94 us low   (datasheet T0H 0.15-0.45, T0L 0.75-1.05)
+ * SPI can't do this: one SPI byte per bit leaves the low phases out of spec.
+ * Only SDOUT is wired; SCK and LRCK stay disconnected.
+ */
+&i2s0 {
+	status = "okay";
+	pinctrl-0 = <&i2s0_default>;
+	pinctrl-1 = <&i2s0_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	heart: ws2812@0 {
+		compatible = "worldsemi,ws2812-i2s";
+		reg = <0>;
+		chain-length = <15>;
+		color-mapping = <LED_COLOR_ID_GREEN LED_COLOR_ID_RED LED_COLOR_ID_BLUE>;
+		reset-delay = <300>; /* datasheet Treset >= 200 us */
+	};
+};
+
+&pinctrl {
+	i2s0_default: i2s0_default {
+		group1 {
+			psels = <NRF_PSEL(I2S_SDOUT, 0, 6)>,
+				<NRF_PSEL_DISCONNECTED(I2S_SCK_M)>,
+				<NRF_PSEL_DISCONNECTED(I2S_LRCK_M)>;
+		};
+	};
+
+	i2s0_sleep: i2s0_sleep {
+		group1 {
+			psels = <NRF_PSEL(I2S_SDOUT, 0, 6)>,
+				<NRF_PSEL_DISCONNECTED(I2S_SCK_M)>,
+				<NRF_PSEL_DISCONNECTED(I2S_LRCK_M)>;
+			low-power-enable;
+		};
+	};
+};

@@ -1,0 +1,3 @@
+device*.conf
+!device.conf.example
+build*/

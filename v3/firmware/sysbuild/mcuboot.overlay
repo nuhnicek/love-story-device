@@ -1,0 +1,9 @@
+/* Replaces MCUboot's own app.overlay (sysbuild uses this file instead of it, not on top),
+ * so its one line is repeated here: MCUboot runs from the boot partition at 0x0. */
+#include "../keychain_v3.dtsi"
+
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};

@@ -1,0 +1,3 @@
+# Raspberry Pi Debugprobe (Pico running debugprobe firmware): CMSIS-DAP access for pyOCD without sudo
+SUBSYSTEM=="usb", ATTR{idVendor}=="2e8a", ATTR{idProduct}=="000c", MODE="0666", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="000c", MODE="0666", TAG+="uaccess"
