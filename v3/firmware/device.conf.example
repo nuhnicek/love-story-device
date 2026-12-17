@@ -1,8 +1,0 @@
-# Copy to device1.conf / device2.conf (git-ignored) and build with
-#   west build ... -- -DEXTRA_CONF_FILE=device1.conf
-# Tokens must match server/config.json. Generate one with:
-#   python3 -c "import secrets; print(secrets.token_urlsafe(24))"
-CONFIG_KEYCHAIN_DEVICE_ID=1
-CONFIG_KEYCHAIN_TOKEN="change-me-token-for-keychain-1"
-CONFIG_KEYCHAIN_SERVER_HOST="relay.example.com"
-CONFIG_KEYCHAIN_SERVER_PORT=7070

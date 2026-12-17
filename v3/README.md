@@ -7,7 +7,7 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
 
 | | v2 (modules) | **v3 (this)** |
 |---|---|---|
-| Network | 2G (SIM800L), ends for 1NCE ~end of 2027 | **LTE-M / NB-IoT** (4G), no 2G shutdown problem |
+| Network | 2G (SIM800L), 2G shutdown risk | **LTE-M / NB-IoT** (4G), no 2G shutdown problem |
 | Electronics | XIAO + SIM800L stacked, ~31 × 27 × 10 mm | **one 30 × 50 × ~4.5 mm board** with the RGB heart on it (USB-C is the tallest part) |
 | Modem idle | ~1 mA (2G) | **µA level** with LTE-M power saving (PSM 2.7 µA, eDRX ~18 µA per Nordic) |
 | Assembly | wires + through-hole | SMD: solder paste + stencil + hot plate (details below) |
@@ -17,6 +17,9 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
 **Guides:**
 - [PROGRAMMING.md](PROGRAMMING.md): the first flash with a €5 Raspberry Pi Pico as the SWD probe (wiring + pyOCD), then updates over USB-C.
 - [TESTING.md](TESTING.md): step-by-step checks of a freshly soldered board on the labelled test pads (bottom side), with the expected value at every pad.
+- [SOFTWARE_PLAN.md](SOFTWARE_PLAN.md): minimum working system first, then deferred animations, radio tuning, telemetry, find mode and group management.
+- [PROTOCOL.md](PROTOCOL.md): v1 binary frame format, authentication, relay rules and receiver state semantics.
+- [relay/README.md](relay/README.md): Go TLS relay, fake keychain client and hardware-free integration tests.
 
 ## Files (`hardware/`)
 
@@ -46,7 +49,7 @@ and it's not affected by the 2G shutdown. You assemble it yourself.
 - **Battery voltage** is measured by the modem itself (`AT%XVBAT`), so there are no divider resistors.
 - **Nano-SIM** (J3, hinged holder on the bottom), with the ESD protection the SIM interface requires (U4).
   - U4 sits directly above the SIM contacts, as ESD protection should; its 100 nF (C13) is on the bottom next to the holder.
-  - The nRF9151 runs SIMs at 1.8 V; 1NCE SIMs support that.
+  - The nRF9151 runs SIMs at 1.8 V; verify the chosen SIMs support that.
 - **Antenna:**
   - A 50 Ω trace runs straight from the antenna pin to a **U.FL** socket.
   - It goes through a 0 Ω resistor and two unfitted pads (C14/C15) for later tuning.
@@ -100,8 +103,8 @@ Pins used: P0.05 motor PWM, P0.06 LED data, P0.19 LED power, P0.30 button, P0.31
 | Other parts for 3 boards (USB-C, SIM holder, U.FL, CP2102N, 30 RGB LEDs, ICs, passives) | ~€30–45 |
 | 2 × LTE FPC antenna with U.FL | ~€5–20 |
 | 2 × LiPo, 2 × motor, heart parts | ~€10–15 |
-| 2 × 1NCE SIM | ~€24 |
-| **Total** | **≈ €165–250 (≈ 4 100–6 200 Kč)** |
+| 2 × iot-sim.tech Lifetime IoT SIM (1 GB / 10 y) | ~€30 |
+| **Total** | **≈ €170–260 (≈ 4 250–6 500 Kč)** |
 
 This is more than v2. You pay for the nRF9151 and a 4-layer ENIG board, and get LTE-M, much
 lower standby current and a smaller keychain.
@@ -146,7 +149,7 @@ You need:
 8. **From then on, over USB-C only:**
    - The board shows up as a USB serial port (CP2102N). Log: any serial terminal at 115200.
    - Update: `mcumgr --conntype serial --connstring "dev=<port>,baud=115200" image upload app.bin`, then `reset`.
-   - LTE-M test: in the firmware shell over USB (115200), `at AT+CEREG?`. Registration status 1 or 5 means LTE-M works with the 1NCE SIM.
+   - LTE-M test: in the firmware shell over USB (115200), `at AT+CEREG?`. Registration status 1 or 5 means LTE-M works with the SIM.
 
 ## Design review (2026-11-25)
 
@@ -222,14 +225,13 @@ Left for later or for firmware:
 ## Status and open points
 
 - **Firmware: not written yet.**
-  - v3 needs a Zephyr / nRF Connect SDK version of the keychain firmware.
-  - The protocol (`firmware/keychain/protocol.h`) and the relay server (`v2/backend`) stay the same.
-  - LTE-M power saving (eDRX) decides how fast incoming taps arrive (a few seconds to ~20 s) and how long the battery lasts. That gets tuned on the real board.
+  - v3 needs a Zephyr / nRF Connect SDK version of the keychain firmware and a fresh relay. The clean-slate design is in [SOFTWARE_PLAN.md](SOFTWARE_PLAN.md).
+  - eDRX/NB-IoT mode switching decides how fast incoming presses arrive and how long the battery lasts. That gets tuned on the real board.
 - **Modem firmware:** check the version with `AT%SHORTSWVER`. A brand-new chip already has modem firmware; later updates go through the app or `nrfutil` with a J-Link.
 - **Antenna:**
   - LTE-M uses 800/900 MHz in Czechia, and antennas for those bands want length. A small flexible antenna inside a keychain will work, with reduced range.
   - Use the biggest one that fits; tuning with C14/C15 needs a network analyser.
-- **1NCE LTE-M in Czechia** probably runs via T-Mobile CZ, but that isn't confirmed. Test one SIM first, e.g. on an M5Stamp CatM or an nRF9151 dev kit.
+- **SIM:** the plan uses iot-sim.tech's melita.io Lifetime IoT SIM. Melita's coverage table lists LTE-M on O2 CZ and NB-IoT on T-Mobile/Vodafone CZ; test one SIM first.
 - **First build:**
   - This is a new design and hasn't been made yet. Order the spare SiP.
   - Hand-soldering an LGA chip is the hardest step, so expect one board to need rework.

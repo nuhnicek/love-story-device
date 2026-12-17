@@ -1,0 +1,7 @@
+Quantity,Original MPN,Replacement MPN,Replacement Description,Reason
+5,AO3400A,DMG3402L-7,MOSFET N-CH 30V SOT-23,AO3400A unavailable; cheaper exact second sources include UMW AO3400A
+5,TPD4E05U06DQAR,TPD4E05U06DQAR,4-channel ESD array USON-10,Same MPN; Goodwork second source
+10,CL05A105KA5NNNC,C1005X5R1E105K050BC,MLCC 1uF 25V X5R 0402,Original non-stock with 50000-piece reel MOQ
+25,CL10A105KO8NNNC,GRM188R61C105KA12D,MLCC 1uF 16V X5R 0603,Only 4 pieces in stock
+15,GRM155R61A475MEAAD,C1005X5R1A475K050BC,MLCC 4.7uF 10V X5R 0402,0 pieces in stock
+25,CL10A475KP8NNNC,CL10A475KO8NNNC,MLCC 4.7uF 16V X5R 0603,Only 3 pieces in stock; higher voltage replacement
