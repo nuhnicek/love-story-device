@@ -1,0 +1,5 @@
+/build*/
+/device*.conf
+/tests/host/test_keychain
+*.pyc
+__pycache__/

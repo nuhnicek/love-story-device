@@ -1,0 +1,16 @@
+# Copy to device1.conf / device2.conf (git-ignored) and pass with
+#   -DEXTRA_CONF_FILE=device1.conf
+#
+# IDs are 8 random bytes, hex encoded (16 characters). The token is 32 random
+# bytes, hex encoded (64 characters). These values must match the relay config.
+#
+# Example generator:
+#   python3 -c 'import secrets; print(secrets.token_hex(8)); print(secrets.token_hex(32))'
+CONFIG_KEYCHAIN_DEVICE_ID="0102030405060708"
+CONFIG_KEYCHAIN_GROUP_ID="1112131415161718"
+CONFIG_KEYCHAIN_TOKEN="000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+CONFIG_KEYCHAIN_NAME="Alice"
+CONFIG_KEYCHAIN_RELAY_HOST="relay.local"
+CONFIG_KEYCHAIN_RELAY_PORT=9443
+CONFIG_KEYCHAIN_TLS_HOSTNAME="relay.local"
+CONFIG_KEYCHAIN_LED_BRIGHTNESS=60

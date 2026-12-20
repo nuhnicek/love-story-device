@@ -1,0 +1,56 @@
+menu "Keychain"
+
+config KEYCHAIN_DEVICE_ID
+	string "Device ID as 16 hex characters"
+	default "change-me-device-id"
+	help
+	  Unique 8-byte device ID, hex encoded. Must match the relay config.
+
+config KEYCHAIN_GROUP_ID
+	string "Group ID as 16 hex characters"
+	default "change-me-group-id"
+	help
+	  8-byte group ID, hex encoded. Every keychain in the same group must use
+	  the same value, and the relay must agree with it.
+
+config KEYCHAIN_TOKEN
+	string "Device token as 64 hex characters"
+	default "change-me-token"
+	help
+	  Secret 32-byte authentication token, hex encoded. Never log it.
+
+config KEYCHAIN_NAME
+	string "Display name used only in logs"
+	default ""
+
+config KEYCHAIN_RELAY_HOST
+	string "Relay host name or IPv4 address"
+	default "relay.local"
+
+config KEYCHAIN_RELAY_PORT
+	int "Relay TCP port"
+	range 1 65535
+	default 9443
+
+config KEYCHAIN_TLS_HOSTNAME
+	string "TLS hostname used for certificate and SNI validation"
+	default "relay.local"
+
+config KEYCHAIN_LED_BRIGHTNESS
+	int "Heart LED brightness scale (1-255)"
+	range 1 255
+	default 60
+
+config KEYCHAIN_LOW_BATTERY_MV
+	int "Low-battery cutoff in millivolts"
+	range 3000 3700
+	default 3400
+
+config KEYCHAIN_WATCHDOG_MS
+	int "Watchdog timeout in milliseconds"
+	range 10000 600000
+	default 600000
+
+endmenu
+
+source "Kconfig.zephyr"

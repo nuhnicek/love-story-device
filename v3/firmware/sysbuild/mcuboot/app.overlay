@@ -1,0 +1,7 @@
+#include "../../keychain_v3.dtsi"
+
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};

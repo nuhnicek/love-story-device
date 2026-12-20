@@ -1,8 +1,9 @@
 # Keychain v3 software plan
 
-Status: first software milestone implemented (protocol, Go TLS relay, fake
-keychain and integration tests under `v3/relay/`). The nRF9151 firmware has not
-started yet.
+Status: first software milestones implemented (protocol, Go TLS relay, fake
+keychain and integration tests under `v3/relay/`; Part 1 C/Zephyr firmware
+sketch under `v3/firmware/`). The firmware target build and hardware bring-up
+are still pending.
 
 The plan has two parts. **Part 1 is the minimum working system and the only
 thing to build now.** Part 2 is deferred until Part 1 works end to end. A small
