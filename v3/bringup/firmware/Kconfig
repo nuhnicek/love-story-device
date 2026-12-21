@@ -1,0 +1,35 @@
+menu "Keychain"
+
+config KEYCHAIN_DEVICE_ID
+	int "Device ID: 1 = keychain A, 2 = keychain B"
+	default 1
+
+config KEYCHAIN_TOKEN
+	string "Device token (must match server/config.json)"
+	default "change-me-token-for-keychain-1"
+
+config KEYCHAIN_SERVER_HOST
+	string "Relay server host name or IPv4 address"
+	default "relay.example.com"
+
+config KEYCHAIN_SERVER_PORT
+	int "Relay server TCP port"
+	default 7070
+
+config KEYCHAIN_HEARTBEAT_MIN
+	int "Minutes between PINGs (must stay below the server idle_timeout_s)"
+	default 5
+
+config KEYCHAIN_MOTOR_DUTY
+	int "Motor PWM duty in percent (0820 motor is rated 3 V, battery is 3.5-4.2 V)"
+	range 0 100
+	default 75
+
+config KEYCHAIN_LED_BRIGHTNESS
+	int "Heart brightness 1-255 (255 = ~250 mA for the whole heart)"
+	range 1 255
+	default 60
+
+endmenu
+
+source "Kconfig.zephyr"

@@ -1,0 +1,23 @@
+/*
+ * Board 1 only: LGA pad 80 (P0.19, LED_EN) is not soldered. Bodge wire from the left end of R8
+ * (P0.05 / GATE net) to the left end of R17 (LED_EN net); the motor PWM moves to unrouted P0.18.
+ * Build with: -DEXTRA_DTC_OVERLAY_FILE=board1-bodge.overlay
+ */
+/ {
+	zephyr,user {
+		led-en-gpios = <&gpio0 5 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&pwm0_default {
+	group1 {
+		psels = <NRF_PSEL(PWM_OUT0, 0, 18)>;
+	};
+};
+
+&pwm0_sleep {
+	group1 {
+		psels = <NRF_PSEL(PWM_OUT0, 0, 18)>;
+		low-power-enable;
+	};
+};
