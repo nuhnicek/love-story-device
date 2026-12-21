@@ -19,7 +19,8 @@
  *   "1" = 1110 -> 0.94 us high, 0.31 us low   (datasheet T1H 0.75-1.05, T1L 0.15-0.45)
  *   "0" = 1000 -> 0.31 us high, 0.94 us low   (datasheet T0H 0.15-0.45, T0L 0.75-1.05)
  * SPI can't do this: one SPI byte per bit leaves the low phases out of spec.
- * Only SDOUT is wired; SCK and LRCK stay disconnected.
+ * Only SDOUT is wired. SCK and LRCK must still go to a pin (spare, unconnected P0.07/P0.08):
+ * with them disconnected the nRF91 I2S never clocks data out and the driver hangs in STOPPING.
  */
 &i2s0 {
 	status = "okay";
@@ -40,16 +41,16 @@
 	i2s0_default: i2s0_default {
 		group1 {
 			psels = <NRF_PSEL(I2S_SDOUT, 0, 6)>,
-				<NRF_PSEL_DISCONNECTED(I2S_SCK_M)>,
-				<NRF_PSEL_DISCONNECTED(I2S_LRCK_M)>;
+				<NRF_PSEL(I2S_SCK_M, 0, 7)>,
+				<NRF_PSEL(I2S_LRCK_M, 0, 8)>;
 		};
 	};
 
 	i2s0_sleep: i2s0_sleep {
 		group1 {
 			psels = <NRF_PSEL(I2S_SDOUT, 0, 6)>,
-				<NRF_PSEL_DISCONNECTED(I2S_SCK_M)>,
-				<NRF_PSEL_DISCONNECTED(I2S_LRCK_M)>;
+				<NRF_PSEL(I2S_SCK_M, 0, 7)>,
+				<NRF_PSEL(I2S_LRCK_M, 0, 8)>;
 			low-power-enable;
 		};
 	};
